@@ -115,10 +115,6 @@ export default function Home() {
             </button>
             <button onClick={() => window.location.href = '/enterprise'} className="px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg bg-transparent border-0 cursor-pointer">Bulk</button>
             <button onClick={() => window.location.href = '/api-marketplace'} className="px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg bg-transparent border-0 cursor-pointer">API</button>
-            <button onClick={() => window.location.href = '/campaign'} className="px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg bg-transparent border-0 cursor-pointer">
-              🏆 Campaign
-            </button>
-
             {/* Token dropdown */}
             <div className="relative">
               <button onClick={() => { setTokenOpen(!tokenOpen); setRegistryOpen(false); }} className="px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg bg-transparent border-0 cursor-pointer flex items-center gap-1">
@@ -168,7 +164,6 @@ export default function Home() {
               { label: '🔏 Seal', href: '/seal' },
               { label: '✅ Verify', href: '/scan' },
               { label: '🔍 Lookup', href: '/lookup' },
-              { label: '🏆 Campaign', href: '/campaign' },
               { label: '📄 Document Registry', href: '/registry' },
               { label: '🎓 Education Registry', href: '/education' },
               { label: '⚖️ Legal Registry', href: '/legal' },
@@ -684,7 +679,6 @@ export default function Home() {
                   { label: '🔏 Seal', href: '/seal' },
                   { label: '✅ Verify', href: '/scan' },
                   { label: '🔍 Lookup', href: '/lookup' },
-                  { label: '🏆 Campaign', href: '/campaign' },
                   { label: 'Document Registry', href: '/registry' },
                   { label: 'Education Registry', href: '/education' },
                   { label: 'Legal Registry', href: '/legal' },

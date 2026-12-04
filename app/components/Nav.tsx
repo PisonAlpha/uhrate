@@ -53,10 +53,6 @@ export default function Nav({ active }: NavProps) {
           <button onClick={() => window.location.href = '/lookup'} className={"px-3 py-2 text-sm rounded-lg bg-transparent border-0 cursor-pointer " + (active === 'lookup' ? 'text-gray-900 bg-gray-100 font-semibold' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50')}>
             🔍 Lookup
           </button>
-          <button onClick={() => window.location.href = '/campaign'} className={"px-3 py-2 text-sm rounded-lg bg-transparent border-0 cursor-pointer " + (active === 'campaign' ? 'text-gray-900 bg-gray-100 font-semibold' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50')}>
-            🏆 Campaign
-          </button>
-
           {/* Registry Dropdown */}
           <div className="relative">
             <button onClick={() => { setRegistryOpen(!registryOpen); setTokenOpen(false); }} className={"px-3 py-2 text-sm rounded-lg bg-transparent border-0 cursor-pointer flex items-center gap-1 " + (active === 'registry' ? 'text-gray-900 bg-gray-100 font-semibold' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50')}>
@@ -134,7 +130,6 @@ export default function Nav({ active }: NavProps) {
             { label: '🔏 Seal', href: '/seal' },
             { label: '✅ Verify', href: '/scan' },
             { label: '🔍 Lookup', href: '/lookup' },
-            { label: '🏆 Campaign', href: '/campaign' },
             { label: '📄 Document Registry', href: '/registry' },
             { label: '🎓 Education Registry', href: '/education' },
             { label: '⚖️ Legal Registry', href: '/legal' },
