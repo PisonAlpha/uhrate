@@ -1,9 +1,311 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import {
+  useState,
+  useEffect,
+  useRef,
+  type ReactNode,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import FileUploader from './components/FileUploader';
 import ScoreCard from './components/ScoreCard';
 import CertificateCard from './components/CertificateCard';
+
+/* ────────────────────────────────────────────────────────────
+   MOTION LAYER
+   Pure CSS keyframes + three tiny helpers (Reveal, Tilt, CountUp).
+   No extra dependencies. Fully disabled by prefers-reduced-motion.
+   ──────────────────────────────────────────────────────────── */
+
+const UH_CSS = `
+:root{--uh-ease:cubic-bezier(.22,1,.36,1)}
+.uh-root{overflow-x:hidden;overflow-x:clip}
+.uh-anchor{scroll-margin-top:76px}
+
+/* ── keyframes ── */
+@keyframes uh-rise{from{opacity:0;transform:translate3d(0,28px,0)}to{opacity:1;transform:none}}
+@keyframes uh-fade{from{opacity:0}to{opacity:1}}
+@keyframes uh-zoom{from{opacity:0;transform:scale(.92) translateY(12px)}to{opacity:1;transform:none}}
+@keyframes uh-popin{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes uh-drop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes uh-shimmer{to{background-position:200% 0}}
+@keyframes uh-draw{to{stroke-dashoffset:0}}
+@keyframes uh-floatup{0%{transform:translateY(0);opacity:0}12%{opacity:.9}88%{opacity:.9}100%{transform:translateY(-880px);opacity:0}}
+@keyframes uh-blob1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(90px,60px,0) scale(1.18)}}
+@keyframes uh-blob2{from{transform:translate3d(0,0,0) scale(1.1)}to{transform:translate3d(-100px,40px,0) scale(.92)}}
+@keyframes uh-blob3{from{transform:translate3d(0,0,0) scale(.95)}to{transform:translate3d(60px,-70px,0) scale(1.15)}}
+@keyframes uh-gridmove{to{background-position:44px 44px,44px 44px}}
+@keyframes uh-ping{0%{transform:scale(1);opacity:.7}75%,100%{transform:scale(2.6);opacity:0}}
+@keyframes uh-sheen{0%{left:-60%}35%,100%{left:130%}}
+@keyframes uh-ringpulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.14,1.35);opacity:0}}
+@keyframes uh-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-14px) rotate(1deg)}}
+@keyframes uh-scan{from{top:-44px}to{top:100%}}
+@keyframes uh-dashpulse{0%,100%{border-color:#4b5563;color:#6b7280}50%{border-color:#4ade80;color:#4ade80}}
+@keyframes uh-navcycle{0%,22%{opacity:1;transform:scale(1.18)}30%,100%{opacity:.3;transform:scale(1)}}
+@keyframes uh-barfill{from{width:0}to{width:94%}}
+@keyframes uh-linegrow{to{transform:scaleX(1)}}
+@keyframes uh-packet{0%{left:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes uh-stepglow{
+  0%{transform:scale(.55);opacity:0}
+  60%{transform:scale(1.14);opacity:1;box-shadow:0 0 0 6px rgba(74,222,128,.16),0 0 26px rgba(74,222,128,.5)}
+  100%{transform:scale(1);opacity:1;box-shadow:0 0 0 0 rgba(74,222,128,0)}
+}
+@keyframes uh-flick{0%,100%{transform:scale(1) rotate(-3deg)}25%{transform:scale(1.1) rotate(2deg)}50%{transform:scale(.96) rotate(-2deg)}75%{transform:scale(1.12) rotate(3deg)}}
+@keyframes uh-bobk{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes uh-beat{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+
+/* ── scroll reveal ── */
+.uh-reveal{opacity:0;transition:opacity .9s var(--uh-ease) var(--uh-d,0ms),transform .9s var(--uh-ease) var(--uh-d,0ms)}
+.uh-v-up{transform:translate3d(0,36px,0)}
+.uh-v-left{transform:translate3d(-48px,0,0)}
+.uh-v-right{transform:translate3d(48px,0,0)}
+.uh-v-zoom{transform:scale(.92)}
+.uh-reveal.uh-in{opacity:1;transform:none}
+
+/* staggered children (inside any .uh-in ancestor) */
+.uh-li{opacity:0}
+.uh-in .uh-li{animation:uh-rise .7s var(--uh-ease) both;animation-delay:calc(var(--i,0) * 80ms + var(--base,250ms))}
+
+/* ── hero entrance (runs on load, no JS needed) ── */
+.uh-hero-in{opacity:0;animation:uh-rise .95s var(--uh-ease) both;animation-delay:var(--d,0ms)}
+
+/* ── hero background ── */
+.uh-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.uh-grid{position:absolute;inset:0;
+  background-image:linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 38%,#000 22%,transparent 72%);
+  mask-image:radial-gradient(ellipse at 50% 38%,#000 22%,transparent 72%);
+  animation:uh-gridmove 30s linear infinite}
+.uh-parallax{position:absolute;inset:0;transform:translate3d(0,calc(var(--sy,0) * -0.1px),0)}
+.uh-blob{position:absolute;border-radius:50%}
+.uh-b1{width:540px;height:540px;left:-140px;top:-160px;background:radial-gradient(circle at 30% 30%,rgba(34,197,94,.22),transparent 65%);animation:uh-blob1 16s ease-in-out infinite alternate}
+.uh-b2{width:580px;height:580px;right:-170px;top:30px;background:radial-gradient(circle,rgba(99,102,241,.17),transparent 65%);animation:uh-blob2 20s ease-in-out infinite alternate}
+.uh-b3{width:440px;height:440px;left:34%;bottom:-210px;background:radial-gradient(circle,rgba(250,204,21,.18),transparent 65%);animation:uh-blob3 18s ease-in-out infinite alternate}
+.uh-spot{position:absolute;inset:0;background:radial-gradient(520px circle at var(--mx,50%) var(--my,35%),rgba(0,0,0,.055),transparent 60%)}
+.uh-hash{position:absolute;bottom:-6%;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.02em;color:rgba(0,0,0,.28);white-space:nowrap;opacity:0;animation:uh-floatup var(--dur,20s) linear var(--del,0s) infinite}
+
+/* ── headline ── */
+.uh-shimmer-text{display:block;padding-bottom:.08em;background:linear-gradient(90deg,#111827 0%,#9ca3af 38%,#111827 62%,#9ca3af 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:uh-rise .95s var(--uh-ease) both,uh-shimmer 6s linear infinite}
+.uh-rotor{display:inline-grid;justify-items:center;vertical-align:baseline}
+.uh-rotor-word{grid-area:1/1;opacity:0;transform:translateY(38%);filter:blur(6px);padding-bottom:.08em;
+  transition:opacity .55s var(--uh-ease),transform .55s var(--uh-ease),filter .55s var(--uh-ease);
+  background:linear-gradient(90deg,#16a34a,#0ea5e9);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.uh-rotor-on{opacity:1;transform:none;filter:none}
+.uh-rotor-out{opacity:0;transform:translateY(-38%);filter:blur(6px)}
+.uh-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:uh-draw 1.1s var(--uh-ease) 1.15s forwards}
+
+/* ── badge dot ── */
+.uh-dot{position:relative;display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;flex-shrink:0}
+.uh-dot-ping{position:absolute;inset:0;border-radius:50%;background:#4ade80;animation:uh-ping 1.7s cubic-bezier(0,0,.2,1) infinite}
+
+/* ── buttons & cards ── */
+.uh-lift{transition:transform .25s var(--uh-ease),box-shadow .25s var(--uh-ease),background-color .2s,border-color .2s,color .2s}
+.uh-lift:hover{transform:translateY(-3px);box-shadow:0 12px 28px -14px rgba(0,0,0,.28)}
+.uh-lift:active{transform:translateY(0) scale(.985)}
+.uh-arrow{display:inline-block;transition:transform .25s var(--uh-ease)}
+.uh-lift:hover .uh-arrow{transform:translateX(4px)}
+.uh-icon{transition:transform .35s var(--uh-ease)}
+.uh-card:hover .uh-icon{transform:scale(1.14) rotate(-6deg)}
+.uh-sheen{position:relative;overflow:hidden}
+.uh-sheen::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-20deg);animation:uh-sheen 4.6s ease-in-out 2s infinite;pointer-events:none}
+.uh-ring{position:relative}
+.uh-ring::before{content:'';position:absolute;inset:-4px;border-radius:calc(1rem + 4px);border:2px solid rgba(0,0,0,.4);animation:uh-ringpulse 2.4s ease-out infinite;pointer-events:none}
+.uh-link{transition:transform .2s var(--uh-ease),color .2s}
+.uh-link:hover{transform:translateX(3px)}
+.uh-bob{height:100%;animation:uh-bobk 5s ease-in-out infinite;animation-delay:calc(var(--i,0) * -1.3s)}
+.uh-flicker{display:inline-block;transform-origin:50% 90%;animation:uh-flick 1.6s ease-in-out infinite}
+.uh-beat{display:inline-block;animation:uh-beat 3.2s ease-in-out infinite}
+
+/* ── 3D tilt + cursor glow ── */
+.uh-tilt{position:relative;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .3s var(--uh-ease)}
+.uh-tilt::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),var(--uh-glow,rgba(0,0,0,.07)),transparent 45%)}
+.uh-tilt:hover::after{opacity:1}
+.uh-glow-dark{--uh-glow:rgba(255,255,255,.15)}
+
+/* ── header ── */
+.uh-header{background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(160%) blur(14px);backdrop-filter:saturate(160%) blur(14px);transition:box-shadow .3s}
+.uh-header.uh-scrolled{box-shadow:0 10px 30px -16px rgba(0,0,0,.28)}
+.uh-progress{position:absolute;left:0;bottom:-1px;height:2px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#000,#22c55e)}
+.uh-logo-mark{transition:transform .35s var(--uh-ease)}
+.uh-logo:hover .uh-logo-mark{transform:rotate(-10deg) scale(1.1)}
+.uh-pop{transform-origin:top left;animation:uh-popin .18s var(--uh-ease) both}
+.uh-drop{animation:uh-drop .25s var(--uh-ease) both}
+.uh-fade{animation:uh-fade .25s ease both}
+.uh-zoomin{animation:uh-zoom .35s var(--uh-ease) both}
+
+/* ── how-it-works line ── */
+.uh-line{position:absolute;top:24px;left:10%;right:10%;height:2px;background:rgba(255,255,255,.09);border-radius:2px}
+.uh-line-fill{position:absolute;inset:0;border-radius:2px;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#4ade80,#facc15,#60a5fa)}
+.uh-in .uh-line-fill{animation:uh-linegrow 2.4s var(--uh-ease) .3s forwards}
+.uh-packet{position:absolute;top:-3px;left:0;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px rgba(255,255,255,.85);opacity:0}
+.uh-in .uh-packet{animation:uh-packet 3.4s linear 2.8s infinite}
+.uh-step-icon{position:relative;z-index:1;opacity:0;background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.1)),#000;border:1px solid rgba(255,255,255,.1)}
+.uh-in .uh-step-icon{animation:uh-stepglow .9s var(--uh-ease) both;animation-delay:calc(var(--i,0) * 420ms + 300ms)}
+
+/* ── investor aurora ── */
+.uh-aurora{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.uh-a1{position:absolute;width:620px;height:620px;left:-160px;top:-220px;background:radial-gradient(circle,rgba(250,204,21,.17),transparent 65%);animation:uh-blob1 18s ease-in-out infinite alternate}
+.uh-a2{position:absolute;width:640px;height:640px;right:-210px;bottom:-260px;background:radial-gradient(circle,rgba(74,222,128,.13),transparent 65%);animation:uh-blob2 22s ease-in-out infinite alternate}
+
+/* ── phone ── */
+.uh-float{animation:uh-float 6s ease-in-out infinite}
+.uh-scan{position:relative;overflow:hidden}
+.uh-scan::after{content:'';position:absolute;left:0;right:0;height:44px;top:-44px;background:linear-gradient(to bottom,transparent,rgba(34,197,94,.38),transparent);animation:uh-scan 3s ease-in-out infinite;pointer-events:none}
+.uh-dash{animation:uh-dashpulse 2.6s ease-in-out infinite}
+.uh-navicon{opacity:.3;animation:uh-navcycle 8s ease-in-out infinite;animation-delay:calc(var(--i,0) * 2s)}
+.uh-bar{height:4px;border-radius:4px;background:#bbf7d0;overflow:hidden;margin-top:6px}
+.uh-bar>span{display:block;height:100%;width:0;border-radius:4px;background:#16a34a}
+.uh-in .uh-bar>span{animation:uh-barfill 1.8s var(--uh-ease) .6s forwards}
+
+/* ── marquee pause ── */
+.uh-marq:hover .animate-marquee{animation-play-state:paused}
+
+/* ── back to top ── */
+.uh-top{position:fixed;right:20px;bottom:20px;z-index:40;width:44px;height:44px;border-radius:50%;background:#000;color:#fff;border:0;cursor:pointer;font-size:18px;line-height:1;
+  opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:opacity .3s,transform .3s var(--uh-ease),background-color .2s;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.uh-top.uh-show{opacity:1;transform:none;pointer-events:auto}
+.uh-top:hover{background:#1f2937}
+
+/* ── accessibility ── */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0ms!important}
+  .uh-reveal{opacity:1;transform:none}
+  .uh-hash{display:none}
+  .uh-tilt{transform:none!important}
+}
+`;
+
+const v = (vars: Record<string, string | number>) => vars as unknown as CSSProperties;
+
+const WORDS = ['document', 'contract', 'diploma', 'artwork', 'invoice', 'photo', 'video'];
+
+const HASHES = [
+  { t: '0xFD87…E447', l: '6%', d: '19s', s: '-3s' },
+  { t: 'sha256:7be1…c9a0', l: '17%', d: '23s', s: '-11s' },
+  { t: '✓ sealed', l: '29%', d: '17s', s: '-7s' },
+  { t: 'tx 0x4d2f…ac81', l: '41%', d: '25s', s: '-15s' },
+  { t: 'BEP20', l: '53%', d: '18s', s: '-1s' },
+  { t: 'merkle root', l: '64%', d: '21s', s: '-9s' },
+  { t: 'hash(file)', l: '75%', d: '24s', s: '-13s' },
+  { t: '0x9a3c…d17b', l: '86%', d: '20s', s: '-5s' },
+  { t: 'proof ✓', l: '93%', d: '22s', s: '-17s' },
+];
+
+function useInView<T extends Element>(threshold = 0.1) {
+  const ref = useRef<T>(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          io.disconnect();
+        }
+      },
+      { threshold, rootMargin: '0px 0px -6% 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [threshold]);
+  return [ref, inView] as const;
+}
+
+/** Fades/slides its children in the first time they scroll into view. */
+function Reveal({
+  children,
+  delay = 0,
+  variant = 'up',
+  className = '',
+}: {
+  children: ReactNode;
+  delay?: number;
+  variant?: 'up' | 'left' | 'right' | 'zoom';
+  className?: string;
+}) {
+  const [ref, inView] = useInView<HTMLDivElement>(0.1);
+  return (
+    <div
+      ref={ref}
+      className={'uh-reveal uh-v-' + variant + (inView ? ' uh-in' : '') + (className ? ' ' + className : '')}
+      style={v({ '--uh-d': delay + 'ms' })}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** Subtle 3D tilt + cursor-following glow (mouse only). */
+function Tilt({ children, className = '', max = 5 }: { children: ReactNode; className?: string; max?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    el.style.setProperty('--rx', ((0.5 - py) * max * 2).toFixed(2) + 'deg');
+    el.style.setProperty('--ry', ((px - 0.5) * max * 2).toFixed(2) + 'deg');
+    el.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+    el.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+  };
+  const onLeave = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
+  };
+  return (
+    <div ref={ref} className={'uh-tilt ' + className} onPointerMove={onMove} onPointerLeave={onLeave}>
+      {children}
+    </div>
+  );
+}
+
+/** Counts up to `to` when scrolled into view; re-animates if `to` changes (e.g. live data arrives). */
+function CountUp({ to, suffix = '', duration = 1700 }: { to: number; suffix?: string; duration?: number }) {
+  const [ref, seen] = useInView<HTMLSpanElement>(0.2);
+  const [val, setVal] = useState(0);
+  const fromRef = useRef(0);
+  useEffect(() => {
+    if (!seen) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setVal(to);
+      fromRef.current = to;
+      return;
+    }
+    const from = fromRef.current;
+    const start = performance.now();
+    let raf = 0;
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const next = Math.round(from + (to - from) * eased);
+      fromRef.current = next;
+      setVal(next);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [seen, to, duration]);
+  if (to <= 0) return <span ref={ref}>...</span>;
+  return (
+    <span ref={ref}>
+      {val.toLocaleString()}
+      {suffix}
+    </span>
+  );
+}
 
 export default function Home() {
   const [result, setResult] = useState<any>(null);
@@ -18,10 +320,76 @@ export default function Home() {
   const [appModalOpen, setAppModalOpen] = useState(false);
   const [appPlatform, setAppPlatform] = useState<'android' | 'ios' | null>(null);
 
+  // motion state
+  const [scrolled, setScrolled] = useState(false);
+  const [showTop, setShowTop] = useState(false);
+  const [wordIdx, setWordIdx] = useState(0);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const moveBusy = useRef(false);
+
   useEffect(() => {
     const stored = localStorage.getItem('uhrate_user');
     if (stored) setUser(JSON.parse(stored));
     fetchStats();
+  }, []);
+
+  // scroll progress bar, header shadow, hero parallax, back-to-top
+  useEffect(() => {
+    let ticking = false;
+    const update = () => {
+      const root = document.documentElement;
+      const max = root.scrollHeight - root.clientHeight;
+      const top = root.scrollTop || window.scrollY;
+      if (progressRef.current) progressRef.current.style.transform = 'scaleX(' + (max > 0 ? top / max : 0) + ')';
+      if (heroRef.current && top < 1400) heroRef.current.style.setProperty('--sy', String(top));
+      setScrolled(top > 8);
+      setShowTop(top > 700);
+      ticking = false;
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  // rotating hero word
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setInterval(() => setWordIdx(i => (i + 1) % WORDS.length), 2600);
+    return () => clearInterval(id);
+  }, []);
+
+  // close dropdowns on outside click, close everything on Escape
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest('[data-dd]')) {
+        setRegistryOpen(false);
+        setTokenOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setRegistryOpen(false);
+        setTokenOpen(false);
+        setAppModalOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
   }, []);
 
   const fetchStats = async () => {
@@ -42,15 +410,38 @@ export default function Home() {
     setAppModalOpen(true);
   };
 
+  const goTo = (id: string, fallback?: string) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    else if (fallback) window.location.href = fallback;
+  };
+
+  // hero cursor spotlight
+  const onHeroMove = (e: ReactMouseEvent<HTMLElement>) => {
+    const el = heroRef.current;
+    if (!el || moveBusy.current) return;
+    moveBusy.current = true;
+    const { clientX, clientY } = e;
+    requestAnimationFrame(() => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', clientX - r.left + 'px');
+      el.style.setProperty('--my', clientY - r.top + 'px');
+      moveBusy.current = false;
+    });
+  };
+
+  const prevIdx = (wordIdx - 1 + WORDS.length) % WORDS.length;
+
   return (
-    <main className="min-h-screen bg-white overflow-x-hidden">
+    <main className="min-h-screen bg-white uh-root">
+      <style dangerouslySetInnerHTML={{ __html: UH_CSS }} />
 
       {/* ── COMING SOON MODAL ── */}
       {appModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center px-4" onClick={() => setAppModalOpen(false)}>
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-          <div className="relative bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl" onClick={e => e.stopPropagation()}>
-            <div className="text-5xl mb-4">{appPlatform === 'android' ? '🤖' : '🍎'}</div>
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm uh-fade" />
+          <div className="relative bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl uh-zoomin" onClick={e => e.stopPropagation()}>
+            <div className="text-5xl mb-4 uh-beat">{appPlatform === 'android' ? '🤖' : '🍎'}</div>
             <h3 className="text-2xl font-black text-gray-900 mb-2">Coming Soon</h3>
             <p className="text-gray-500 mb-2">
               The UHRATE {appPlatform === 'android' ? 'Android' : 'iOS'} app is under development.
@@ -61,13 +452,13 @@ export default function Home() {
             <div className="flex flex-col gap-3">
               <button
                 onClick={() => setAppModalOpen(false)}
-                className="w-full py-3 bg-black text-white font-bold rounded-xl hover:bg-gray-800 transition-colors"
+                className="uh-lift w-full py-3 bg-black text-white font-bold rounded-xl hover:bg-gray-800"
               >
                 Got it
               </button>
               <button
                 onClick={() => setAppModalOpen(false)}
-                className="w-full py-3 border border-gray-200 text-gray-500 text-sm rounded-xl hover:bg-gray-50 transition-colors"
+                className="uh-lift w-full py-3 border border-gray-200 text-gray-500 text-sm rounded-xl hover:bg-gray-50"
               >
                 Notify me when it launches
               </button>
@@ -77,10 +468,10 @@ export default function Home() {
       )}
 
       {/* ── NAVIGATION ── */}
-      <header className="border-b border-gray-100 bg-white sticky top-0 z-50">
+      <header className={'uh-header border-b border-gray-100 sticky top-0 z-50' + (scrolled ? ' uh-scrolled' : '')}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-          <button onClick={() => window.location.href = '/'} className="flex items-center gap-2 bg-transparent border-0 cursor-pointer p-0 flex-shrink-0">
-            <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center">
+          <button onClick={() => window.location.href = '/'} className="uh-logo flex items-center gap-2 bg-transparent border-0 cursor-pointer p-0 flex-shrink-0">
+            <div className="uh-logo-mark w-8 h-8 bg-black rounded-lg flex items-center justify-center">
               <span className="text-white text-xs font-bold">UH</span>
             </div>
             <span className="font-bold text-gray-900 text-lg">UHRATE</span>
@@ -88,12 +479,12 @@ export default function Home() {
 
           <nav className="hidden lg:flex items-center gap-1">
             {/* Identity dropdown */}
-            <div className="relative">
+            <div className="relative" data-dd>
               <button onClick={() => { setRegistryOpen(!registryOpen); setTokenOpen(false); }} className="px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg bg-transparent border-0 cursor-pointer flex items-center gap-1 font-medium">
                 🔐 Give Identity <span className="text-xs">{registryOpen ? '▲' : '▼'}</span>
               </button>
               {registryOpen && (
-                <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-lg p-2 w-56 z-50">
+                <div className="uh-pop absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-lg p-2 w-56 z-50">
                   <p className="text-xs text-gray-400 px-3 py-1 font-semibold uppercase tracking-wider">Platform</p>
                   {[
                     { icon: '🔏', label: 'Seal', href: '/seal' },
@@ -116,12 +507,12 @@ export default function Home() {
             <button onClick={() => window.location.href = '/enterprise'} className="px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg bg-transparent border-0 cursor-pointer">Bulk</button>
             <button onClick={() => window.location.href = '/api-marketplace'} className="px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg bg-transparent border-0 cursor-pointer">API</button>
             {/* Token dropdown */}
-            <div className="relative">
+            <div className="relative" data-dd>
               <button onClick={() => { setTokenOpen(!tokenOpen); setRegistryOpen(false); }} className="px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg bg-transparent border-0 cursor-pointer flex items-center gap-1">
                 Token <span className="text-xs">{tokenOpen ? '▲' : '▼'}</span>
               </button>
               {tokenOpen && (
-                <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-lg p-2 w-56 z-50">
+                <div className="uh-pop absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-lg p-2 w-56 z-50">
                   {[
                     { icon: '🔥', label: 'Presale – $0.01/UHR', href: '/presale' },
                     { icon: '📊', label: 'Tokenomics', href: '/tokenomics' },
@@ -141,24 +532,24 @@ export default function Home() {
           <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
             {user ? (
               <div className="flex items-center gap-2">
-                <button onClick={() => window.location.href = '/dashboard'} className="px-4 py-2 text-sm text-gray-700 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors bg-transparent cursor-pointer">Dashboard</button>
+                <button onClick={() => window.location.href = '/dashboard'} className="uh-lift px-4 py-2 text-sm text-gray-700 border border-gray-200 rounded-xl hover:bg-gray-50 bg-transparent cursor-pointer">Dashboard</button>
                 <button onClick={handleLogout} className="px-3 py-2 text-xs text-gray-500 hover:text-gray-700 bg-transparent border-0 cursor-pointer">Logout</button>
               </div>
             ) : (
               <div className="flex items-center gap-2">
                 <button onClick={() => window.location.href = '/login'} className="px-4 py-2 text-sm text-gray-700 bg-transparent border-0 cursor-pointer hover:text-gray-900">Login</button>
-                <button onClick={() => window.location.href = '/register'} className="px-4 py-2 bg-black text-white text-sm font-medium rounded-xl hover:bg-gray-800 transition-colors">Sign up free</button>
+                <button onClick={() => window.location.href = '/register'} className="uh-lift px-4 py-2 bg-black text-white text-sm font-medium rounded-xl hover:bg-gray-800">Sign up free</button>
               </div>
             )}
           </div>
 
-          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="lg:hidden p-2 text-gray-600 bg-transparent border-0 cursor-pointer">
+          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="lg:hidden p-2 text-gray-600 bg-transparent border-0 cursor-pointer" aria-label="Toggle menu">
             {mobileMenuOpen ? '✕' : '☰'}
           </button>
         </div>
 
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-white border-t border-gray-100 px-4 py-4 space-y-1 max-h-screen overflow-y-auto">
+          <div className="uh-drop lg:hidden bg-white border-t border-gray-100 px-4 py-4 space-y-1 max-h-screen overflow-y-auto">
             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-3 py-1">Platform</p>
             {[
               { label: '🔏 Seal', href: '/seal' },
@@ -205,44 +596,94 @@ export default function Home() {
             )}
           </div>
         )}
+
+        <div ref={progressRef} className="uh-progress" aria-hidden="true" />
       </header>
 
       {/* ── HERO ── */}
-      <section className="bg-white py-20 sm:py-28 px-4 text-center border-b border-gray-100">
-        <div className="max-w-5xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-black text-white rounded-full text-xs font-semibold mb-8">
-            <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-            {totalVerifications > 0 ? totalVerifications.toLocaleString() : '...'} documents given blockchain identity
+      <section
+        ref={heroRef}
+        onMouseMove={onHeroMove}
+        className="relative overflow-hidden bg-white py-20 sm:py-28 px-4 text-center border-b border-gray-100"
+      >
+        {/* animated background */}
+        <div className="uh-bg" aria-hidden="true">
+          <div className="uh-grid" />
+          <div className="uh-parallax">
+            <div className="uh-blob uh-b1" />
+            <div className="uh-blob uh-b2" />
+            <div className="uh-blob uh-b3" />
           </div>
+          <div className="uh-spot" />
+          {HASHES.map((h, i) => (
+            <span
+              key={h.t}
+              className={'uh-hash' + (i % 2 ? ' hidden sm:block' : '')}
+              style={v({ left: h.l, '--dur': h.d, '--del': h.s })}
+            >
+              {h.t}
+            </span>
+          ))}
+        </div>
+
+        <div className="relative max-w-5xl mx-auto">
+          <div
+            className="uh-hero-in inline-flex items-center gap-2 px-4 py-2 bg-black text-white rounded-full text-xs font-semibold mb-8"
+            style={v({ '--d': '0ms' })}
+          >
+            <span className="uh-dot"><span className="uh-dot-ping" /></span>
+            <span>
+              <CountUp to={totalVerifications} /> documents given blockchain identity
+            </span>
+          </div>
+
           <h1 className="text-5xl sm:text-7xl font-black text-gray-900 mb-6 tracking-tight leading-none">
-            Every document<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-900 to-gray-500">deserves a</span><br />
-            <span className="relative inline-block">
-              permanent identity.
-              <svg className="absolute -bottom-2 left-0 w-full" viewBox="0 0 400 12" fill="none">
-                <path d="M0 10 Q200 0 400 10" stroke="#000" strokeWidth="3" fill="none"/>
-              </svg>
+            <span className="sr-only">Every document deserves a permanent identity.</span>
+            <span aria-hidden="true">
+              <span className="uh-hero-in block" style={v({ '--d': '120ms' })}>
+                Every{' '}
+                <span className="uh-rotor">
+                  {WORDS.map((w, i) => (
+                    <span
+                      key={w}
+                      className={'uh-rotor-word' + (i === wordIdx ? ' uh-rotor-on' : i === prevIdx ? ' uh-rotor-out' : '')}
+                    >
+                      {w}
+                    </span>
+                  ))}
+                </span>
+              </span>
+              <span className="uh-shimmer-text" style={v({ animationDelay: '260ms, 0s' })}>deserves a</span>
+              <span className="uh-hero-in block" style={v({ '--d': '400ms' })}>
+                <span className="relative inline-block">
+                  permanent identity.
+                  <svg className="absolute -bottom-2 left-0 w-full" viewBox="0 0 400 12" fill="none">
+                    <path className="uh-draw" pathLength={1} d="M0 10 Q200 0 400 10" stroke="#000" strokeWidth="3" fill="none" strokeLinecap="round" />
+                  </svg>
+                </span>
+              </span>
             </span>
           </h1>
-          <p className="text-xl text-gray-500 mb-10 max-w-2xl mx-auto leading-relaxed">
+
+          <p className="uh-hero-in text-xl text-gray-500 mb-10 max-w-2xl mx-auto leading-relaxed" style={v({ '--d': '520ms' })}>
             UHRATE is the decentralized notary for the digital world. Give any file – document, image, video, audio – a permanent, immutable blockchain identity that proves its existence, ownership, and authenticity forever.
           </p>
-          <div className="flex gap-3 justify-center flex-wrap mb-16">
+          <div className="uh-hero-in flex gap-3 justify-center flex-wrap mb-16" style={v({ '--d': '640ms' })}>
             <button
               onClick={() => window.location.href = '/seal'}
-              className="px-8 py-4 bg-black text-white font-bold rounded-2xl text-base hover:bg-gray-800 transition-colors shadow-lg"
+              className="uh-lift uh-sheen px-8 py-4 bg-black text-white font-bold rounded-2xl text-base hover:bg-gray-800 shadow-lg"
             >
-              🔏 Seal →
+              🔏 Seal <span className="uh-arrow">→</span>
             </button>
             <button
               onClick={() => window.location.href = '/scan'}
-              className="px-8 py-4 border-2 border-gray-200 text-gray-700 font-semibold rounded-2xl text-base hover:border-gray-400 transition-colors"
+              className="uh-lift px-8 py-4 border-2 border-gray-200 text-gray-700 font-semibold rounded-2xl text-base hover:border-gray-400 bg-white/60"
             >
               ✅ Verify – Free
             </button>
             <button
               onClick={() => window.location.href = '/lookup'}
-              className="px-8 py-4 border-2 border-gray-100 text-gray-600 font-semibold rounded-2xl text-base hover:border-gray-300 transition-colors"
+              className="uh-lift px-8 py-4 border-2 border-gray-100 text-gray-600 font-semibold rounded-2xl text-base hover:border-gray-300 bg-white/60"
             >
               🔍 File Lookup
             </button>
@@ -251,13 +692,17 @@ export default function Home() {
           {/* Stats */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto">
             {[
-              { value: totalVerifications > 0 ? totalVerifications.toLocaleString() + '+' : '...', label: 'Files Identified' },
-              { value: '4', label: 'Blockchains' },
-              { value: '6', label: 'AI Models' },
-              { value: '∞', label: 'Years of Proof' },
-            ].map(stat => (
-              <div key={stat.label} className="bg-gray-50 rounded-2xl p-4 text-center">
-                <p className="text-2xl font-black text-gray-900">{stat.value}</p>
+              { node: <CountUp to={totalVerifications} suffix="+" />, label: 'Files Identified' },
+              { node: <CountUp to={4} duration={1100} />, label: 'Blockchains' },
+              { node: <CountUp to={6} duration={1300} />, label: 'AI Models' },
+              { node: <span className="uh-beat">∞</span>, label: 'Years of Proof' },
+            ].map((stat, i) => (
+              <div
+                key={stat.label}
+                className="uh-hero-in uh-lift bg-gray-50/90 rounded-2xl p-4 text-center"
+                style={v({ '--d': 780 + i * 100 + 'ms' })}
+              >
+                <p className="text-2xl font-black text-gray-900">{stat.node}</p>
                 <p className="text-xs text-gray-500 mt-1">{stat.label}</p>
               </div>
             ))}
@@ -268,78 +713,86 @@ export default function Home() {
       {/* ── TWO PRODUCTS ── */}
       <section className="py-16 px-4 bg-gray-50 border-b border-gray-100">
         <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-10">
+          <Reveal className="text-center mb-10">
             <h2 className="text-3xl font-black text-gray-900 mb-3">Two powerful tools. One platform.</h2>
             <p className="text-gray-500">UHRATE gives you both – permanent digital identity and instant authenticity verification</p>
-          </div>
+          </Reveal>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {/* Identity */}
-            <div className="bg-black text-white rounded-3xl p-8">
-              <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-2xl mb-6">🔏</div>
-              <h3 className="text-2xl font-black mb-3">Digital Identity</h3>
-              <p className="text-gray-300 mb-6 leading-relaxed">
-                Give any file a permanent, immutable identity on the blockchain. Timestamped proof of existence, ownership, and authenticity – forever. No central authority. No expiry. No middleman.
-              </p>
-              <ul className="space-y-2 mb-8">
-                {[
-                  'Permanent on-chain record',
-                  'Proof of existence & ownership',
-                  'NFT certificate issued',
-                  'Verifiable by anyone, anywhere',
-                  'ETH, BNB, Base, Polygon',
-                ].map(f => (
-                  <li key={f} className="flex items-center gap-2 text-sm text-gray-300">
-                    <span className="text-green-400">✓</span> {f}
-                  </li>
-                ))}
-              </ul>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-2xl font-black text-white">$0.20 <span className="text-sm font-normal text-gray-400">or $0.10 in UHR</span></p>
-                  <p className="text-xs text-gray-500">+ network gas fee</p>
+            <Reveal variant="left" className="h-full">
+              <Tilt className="h-full rounded-3xl uh-glow-dark">
+                <div className="uh-card bg-black text-white rounded-3xl p-8 h-full">
+                  <div className="uh-icon w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-2xl mb-6">🔏</div>
+                  <h3 className="text-2xl font-black mb-3">Digital Identity</h3>
+                  <p className="text-gray-300 mb-6 leading-relaxed">
+                    Give any file a permanent, immutable identity on the blockchain. Timestamped proof of existence, ownership, and authenticity – forever. No central authority. No expiry. No middleman.
+                  </p>
+                  <ul className="space-y-2 mb-8">
+                    {[
+                      'Permanent on-chain record',
+                      'Proof of existence & ownership',
+                      'NFT certificate issued',
+                      'Verifiable by anyone, anywhere',
+                      'ETH, BNB, Base, Polygon',
+                    ].map((f, i) => (
+                      <li key={f} className="uh-li flex items-center gap-2 text-sm text-gray-300" style={v({ '--i': i })}>
+                        <span className="text-green-400">✓</span> {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-2xl font-black text-white">$0.20 <span className="text-sm font-normal text-gray-400">or $0.10 in UHR</span></p>
+                      <p className="text-xs text-gray-500">+ network gas fee</p>
+                    </div>
+                    <button
+                      onClick={() => goTo('identity-section')}
+                      className="uh-lift px-5 py-3 bg-white text-black font-bold rounded-xl text-sm hover:bg-gray-100"
+                    >
+                      Get Identity <span className="uh-arrow">→</span>
+                    </button>
+                  </div>
                 </div>
-                <button
-                  onClick={() => document.getElementById('identity-section')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="px-5 py-3 bg-white text-black font-bold rounded-xl text-sm hover:bg-gray-100 transition-colors"
-                >
-                  Get Identity →
-                </button>
-              </div>
-            </div>
+              </Tilt>
+            </Reveal>
 
             {/* Verify */}
-            <div className="bg-white border-2 border-gray-200 rounded-3xl p-8">
-              <div className="w-12 h-12 bg-gray-100 rounded-2xl flex items-center justify-center text-2xl mb-6">🔍</div>
-              <h3 className="text-2xl font-black text-gray-900 mb-3">Authenticity Check</h3>
-              <p className="text-gray-500 mb-6 leading-relaxed">
-                Instantly check whether any file is original, AI-generated, deepfaked, or manipulated. Our AI models analyze the file and give you a trust score and detailed report.
-              </p>
-              <ul className="space-y-2 mb-8">
-                {[
-                  'AI deepfake detection',
-                  'AI generation probability',
-                  'Manipulation analysis',
-                  'Trust score 0-100',
-                  'Free, no account needed',
-                ].map(f => (
-                  <li key={f} className="flex items-center gap-2 text-sm text-gray-600">
-                    <span className="text-green-500">✓</span> {f}
-                  </li>
-                ))}
-              </ul>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-2xl font-black text-gray-900">Free</p>
-                  <p className="text-xs text-gray-400">No account required</p>
+            <Reveal variant="right" delay={120} className="h-full">
+              <Tilt className="h-full rounded-3xl">
+                <div className="uh-card bg-white border-2 border-gray-200 rounded-3xl p-8 h-full">
+                  <div className="uh-icon w-12 h-12 bg-gray-100 rounded-2xl flex items-center justify-center text-2xl mb-6">🔍</div>
+                  <h3 className="text-2xl font-black text-gray-900 mb-3">Authenticity Check</h3>
+                  <p className="text-gray-500 mb-6 leading-relaxed">
+                    Instantly check whether any file is original, AI-generated, deepfaked, or manipulated. Our AI models analyze the file and give you a trust score and detailed report.
+                  </p>
+                  <ul className="space-y-2 mb-8">
+                    {[
+                      'AI deepfake detection',
+                      'AI generation probability',
+                      'Manipulation analysis',
+                      'Trust score 0-100',
+                      'Free, no account needed',
+                    ].map((f, i) => (
+                      <li key={f} className="uh-li flex items-center gap-2 text-sm text-gray-600" style={v({ '--i': i, '--base': '400ms' })}>
+                        <span className="text-green-500">✓</span> {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-2xl font-black text-gray-900">Free</p>
+                      <p className="text-xs text-gray-400">No account required</p>
+                    </div>
+                    <button
+                      onClick={() => goTo('verify-section', '/scan')}
+                      className="uh-lift px-5 py-3 bg-black text-white font-bold rounded-xl text-sm hover:bg-gray-800"
+                    >
+                      Check Now <span className="uh-arrow">→</span>
+                    </button>
+                  </div>
                 </div>
-                <button
-                  onClick={() => document.getElementById('verify-section')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="px-5 py-3 bg-black text-white font-bold rounded-xl text-sm hover:bg-gray-800 transition-colors"
-                >
-                  Check Now →
-                </button>
-              </div>
-            </div>
+              </Tilt>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -347,10 +800,10 @@ export default function Home() {
       {/* ── WHY IDENTITY MATTERS ── */}
       <section className="py-20 px-4 bg-white border-b border-gray-100">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-14">
+          <Reveal className="text-center mb-14">
             <h2 className="text-3xl font-black text-gray-900 mb-3">Why every file needs a permanent identity</h2>
             <p className="text-gray-500 max-w-2xl mx-auto">In a world of deepfakes, AI generation, and digital fraud – provenance is everything. UHRATE makes it impossible to fake the origin of a file.</p>
-          </div>
+          </Reveal>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
               { icon: '📰', title: 'Journalists & Media', problem: 'Fake images and videos spread as real news', solution: 'Timestamp original footage on-chain before publishing. Prove it was captured when and where you say.' },
@@ -359,13 +812,15 @@ export default function Home() {
               { icon: '⚖️', title: 'Law Firms', problem: 'Contracts altered after signing', solution: 'Hash contracts on-chain. Any alteration creates a detectable mismatch – dispute-proof forever.' },
               { icon: '🏦', title: 'Banks & Finance', problem: 'Forged documents cost billions annually', solution: 'Require blockchain identity on all submitted documents. Fraud becomes cryptographically impossible.' },
               { icon: '🏢', title: 'Enterprise', problem: 'No reliable way to verify supplier documents', solution: 'Build document verification into your workflow via UHRATE API. Scale to thousands of files instantly.' },
-            ].map(item => (
-              <div key={item.title} className="p-6 border border-gray-100 rounded-2xl hover:border-gray-300 hover:shadow-sm transition-all">
-                <div className="text-3xl mb-3">{item.icon}</div>
-                <h3 className="font-bold text-gray-900 mb-2">{item.title}</h3>
-                <p className="text-xs text-red-500 font-semibold mb-2">❌ Problem: {item.problem}</p>
-                <p className="text-xs text-green-600 font-semibold">✓ UHRATE: {item.solution}</p>
-              </div>
+            ].map((item, i) => (
+              <Reveal key={item.title} delay={(i % 3) * 100} className="h-full">
+                <div className="uh-lift uh-card h-full p-6 border border-gray-100 rounded-2xl hover:border-gray-300 bg-white">
+                  <div className="uh-icon text-3xl mb-3 inline-block">{item.icon}</div>
+                  <h3 className="font-bold text-gray-900 mb-2">{item.title}</h3>
+                  <p className="text-xs text-red-500 font-semibold mb-2">❌ Problem: {item.problem}</p>
+                  <p className="text-xs text-green-600 font-semibold">✓ UHRATE: {item.solution}</p>
+                </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -374,102 +829,129 @@ export default function Home() {
       {/* ── HOW IDENTITY WORKS ── */}
       <section className="py-20 px-4 bg-black text-white border-b border-gray-800">
         <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-14">
+          <Reveal className="text-center mb-14">
             <h2 className="text-3xl font-black mb-3">How digital identity works</h2>
             <p className="text-gray-400">From file to permanent blockchain record in under 60 seconds</p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
-            {[
-              { num: '01', icon: '📤', title: 'Upload File', desc: 'Any file type. Any size up to 50MB.' },
-              { num: '02', icon: '🧬', title: 'DNA Fingerprint', desc: "Unique SHA-256 hash generated – your file's permanent fingerprint." },
-              { num: '03', icon: '🤖', title: 'AI Analysis', desc: 'Deepfake, manipulation and AI detection scores generated.' },
-              { num: '04', icon: '⛓️', title: 'On-Chain Record', desc: 'Hash deployed to your chosen blockchain. Permanent. Immutable.' },
-              { num: '05', icon: '📜', title: 'Identity Issued', desc: 'Download certificate. Share proof. Verifiable forever.' },
-            ].map((step, i) => (
-              <div key={step.num} className="text-center">
-                <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-xl mx-auto mb-3">{step.icon}</div>
-                <p className="text-xs text-gray-500 font-mono mb-1">{step.num}</p>
-                <p className="font-bold text-white text-sm mb-1">{step.title}</p>
-                <p className="text-xs text-gray-400 leading-relaxed">{step.desc}</p>
-                {i < 4 && <div className="hidden sm:block text-gray-700 text-xl mt-4">→</div>}
-              </div>
-            ))}
-          </div>
+          </Reveal>
+          <Reveal className="relative">
+            <div className="uh-line hidden sm:block" aria-hidden="true">
+              <div className="uh-line-fill" />
+              <div className="uh-packet" />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
+              {[
+                { num: '01', icon: '📤', title: 'Upload File', desc: 'Any file type. Any size up to 50MB.' },
+                { num: '02', icon: '🧬', title: 'DNA Fingerprint', desc: "Unique SHA-256 hash generated – your file's permanent fingerprint." },
+                { num: '03', icon: '🤖', title: 'AI Analysis', desc: 'Deepfake, manipulation and AI detection scores generated.' },
+                { num: '04', icon: '⛓️', title: 'On-Chain Record', desc: 'Hash deployed to your chosen blockchain. Permanent. Immutable.' },
+                { num: '05', icon: '📜', title: 'Identity Issued', desc: 'Download certificate. Share proof. Verifiable forever.' },
+              ].map((step, i) => (
+                <div key={step.num} className="text-center">
+                  <div className="uh-step-icon w-12 h-12 rounded-2xl flex items-center justify-center text-xl mx-auto mb-3" style={v({ '--i': i })}>{step.icon}</div>
+                  <div className="uh-li" style={v({ '--i': i * 5, '--base': '500ms' })}>
+                    <p className="text-xs text-gray-500 font-mono mb-1">{step.num}</p>
+                    <p className="font-bold text-white text-sm mb-1">{step.title}</p>
+                    <p className="text-xs text-gray-400 leading-relaxed">{step.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {/* ── IDENTITY SECTION ── */}
-      <section id="identity-section" className="py-16 px-4 bg-gray-50 border-b border-gray-100">
+      <section id="identity-section" className="uh-anchor py-16 px-4 bg-gray-50 border-b border-gray-100">
         <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-8">
+          <Reveal className="text-center mb-8">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-black text-white rounded-full text-xs font-bold mb-4">🔏 Give Your File a Permanent Identity</div>
             <h2 className="text-3xl font-black text-gray-900 mb-3">Identity Registry</h2>
             <p className="text-gray-500">Choose the type of document to register on the blockchain</p>
-          </div>
+          </Reveal>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
             {[
               { icon: '📄', title: 'Document Identity', desc: 'Any document, contract, or file', href: '/registry', color: 'border-gray-200 hover:border-black' },
               { icon: '🎓', title: 'Education Credential', desc: 'Degrees, diplomas, certificates', href: '/education', color: 'border-gray-200 hover:border-blue-400' },
               { icon: '⚖️', title: 'Legal Document', desc: 'Contracts, NDAs, agreements', href: '/legal', color: 'border-gray-200 hover:border-purple-400' },
               { icon: '📰', title: 'Media & Content', desc: 'Photos, videos, audio, articles', href: '/media', color: 'border-gray-200 hover:border-green-400' },
-            ].map(item => (
-              <button key={item.href} onClick={() => window.location.href = item.href} className={"bg-white border-2 rounded-2xl p-6 text-left transition-all cursor-pointer shadow-sm hover:shadow-md " + item.color}>
-                <div className="text-3xl mb-3">{item.icon}</div>
-                <p className="font-bold text-gray-900 mb-1">{item.title}</p>
-                <p className="text-sm text-gray-500 mb-3">{item.desc}</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-400">$0.20 · or $0.10 with UHR</span>
-                  <span className="text-xs font-bold text-black">Register →</span>
-                </div>
-              </button>
+            ].map((item, i) => (
+              <Reveal key={item.href} delay={(i % 2) * 110} variant={i % 2 ? 'right' : 'left'} className="h-full">
+                <button onClick={() => window.location.href = item.href} className={'uh-lift uh-card w-full h-full bg-white border-2 rounded-2xl p-6 text-left cursor-pointer shadow-sm ' + item.color}>
+                  <div className="uh-icon text-3xl mb-3 inline-block">{item.icon}</div>
+                  <p className="font-bold text-gray-900 mb-1">{item.title}</p>
+                  <p className="text-sm text-gray-500 mb-3">{item.desc}</p>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-gray-400">$0.20 · or $0.10 with UHR</span>
+                    <span className="text-xs font-bold text-black">Register <span className="uh-arrow">→</span></span>
+                  </div>
+                </button>
+              </Reveal>
             ))}
           </div>
-          <div className="bg-white border border-gray-200 rounded-2xl p-5 text-center">
-            <p className="text-sm text-gray-500 mb-2">
-              Pay with <strong>ETH, BNB, Base, or Polygon</strong> – or save 50% by paying with <strong>UHR token</strong>
-            </p>
-            <div className="flex gap-3 justify-center">
-              <button onClick={() => window.location.href = '/register'} className="px-4 py-2 border border-gray-200 text-gray-700 text-xs font-semibold rounded-xl hover:bg-gray-50 transition-colors">Create Free Account</button>
+          <Reveal delay={150}>
+            <div className="bg-white border border-gray-200 rounded-2xl p-5 text-center">
+              <p className="text-sm text-gray-500 mb-2">
+                Pay with <strong>ETH, BNB, Base, or Polygon</strong> – or save 50% by paying with <strong>UHR token</strong>
+              </p>
+              <div className="flex gap-3 justify-center">
+                <button onClick={() => window.location.href = '/register'} className="uh-lift px-4 py-2 border border-gray-200 text-gray-700 text-xs font-semibold rounded-xl hover:bg-gray-50">Create Free Account</button>
+              </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* ── THREE PRODUCTS ── */}
       <section className="py-16 px-4 bg-white border-b border-gray-100">
         <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-10">
+          <Reveal className="text-center mb-10">
             <h2 className="text-3xl font-black text-gray-900 mb-3">Three powerful tools. One platform.</h2>
             <p className="text-gray-500">Everything you need to protect, analyse, and verify digital files</p>
-          </div>
+          </Reveal>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <button onClick={() => window.location.href = '/seal'} className="bg-black text-white rounded-3xl p-8 text-left cursor-pointer border-0 hover:bg-gray-900 transition-colors">
-              <div className="text-4xl mb-4">🔏</div>
-              <h3 className="text-xl font-black mb-2">Seal</h3>
-              <p className="text-gray-300 text-sm mb-4">Give any file a permanent, immutable identity on the blockchain. Proof of existence, ownership, and authenticity – forever.</p>
-              <p className="text-yellow-400 font-bold text-sm">$0.20 · or $0.10 in UHR →</p>
-            </button>
-            <button onClick={() => window.location.href = '/scan'} className="bg-white border-2 border-gray-200 rounded-3xl p-8 text-left cursor-pointer hover:border-gray-400 hover:shadow-md transition-all">
-              <div className="text-4xl mb-4">🧬</div>
-              <h3 className="text-xl font-black text-gray-900 mb-2">Verify</h3>
-              <p className="text-gray-500 text-sm mb-4">AI-powered analysis for deepfakes, manipulation, AI generation. Get a detailed trust report with scores across 6 AI models.</p>
-              <p className="text-green-600 font-bold text-sm">Free – No account needed →</p>
-            </button>
-            <button onClick={() => window.location.href = '/lookup'} className="bg-white border-2 border-gray-200 rounded-3xl p-8 text-left cursor-pointer hover:border-gray-400 hover:shadow-md transition-all">
-              <div className="text-4xl mb-4">🔍</div>
-              <h3 className="text-xl font-black text-gray-900 mb-2">Lookup</h3>
-              <p className="text-gray-500 text-sm mb-4">Check if any file has been sealed on UHRATE. Upload the file, enter a certificate ID, or paste a SHA-256 hash.</p>
-              <p className="text-blue-600 font-bold text-sm">Free – Instant results →</p>
-            </button>
+            <Reveal delay={0} className="h-full">
+              <Tilt className="h-full rounded-3xl uh-glow-dark">
+                <button onClick={() => window.location.href = '/seal'} className="uh-card w-full h-full bg-black text-white rounded-3xl p-8 text-left cursor-pointer border-0 hover:bg-gray-900 transition-colors">
+                  <div className="uh-icon text-4xl mb-4 inline-block">🔏</div>
+                  <h3 className="text-xl font-black mb-2">Seal</h3>
+                  <p className="text-gray-300 text-sm mb-4">Give any file a permanent, immutable identity on the blockchain. Proof of existence, ownership, and authenticity – forever.</p>
+                  <p className="text-yellow-400 font-bold text-sm">$0.20 · or $0.10 in UHR →</p>
+                </button>
+              </Tilt>
+            </Reveal>
+            <Reveal delay={120} className="h-full">
+              <Tilt className="h-full rounded-3xl">
+                <button onClick={() => window.location.href = '/scan'} className="uh-card w-full h-full bg-white border-2 border-gray-200 rounded-3xl p-8 text-left cursor-pointer hover:border-gray-400 hover:shadow-md transition-all">
+                  <div className="uh-icon text-4xl mb-4 inline-block">🧬</div>
+                  <h3 className="text-xl font-black text-gray-900 mb-2">Verify</h3>
+                  <p className="text-gray-500 text-sm mb-4">AI-powered analysis for deepfakes, manipulation, AI generation. Get a detailed trust report with scores across 6 AI models.</p>
+                  <p className="text-green-600 font-bold text-sm">Free – No account needed →</p>
+                </button>
+              </Tilt>
+            </Reveal>
+            <Reveal delay={240} className="h-full">
+              <Tilt className="h-full rounded-3xl">
+                <button onClick={() => window.location.href = '/lookup'} className="uh-card w-full h-full bg-white border-2 border-gray-200 rounded-3xl p-8 text-left cursor-pointer hover:border-gray-400 hover:shadow-md transition-all">
+                  <div className="uh-icon text-4xl mb-4 inline-block">🔍</div>
+                  <h3 className="text-xl font-black text-gray-900 mb-2">Lookup</h3>
+                  <p className="text-gray-500 text-sm mb-4">Check if any file has been sealed on UHRATE. Upload the file, enter a certificate ID, or paste a SHA-256 hash.</p>
+                  <p className="text-blue-600 font-bold text-sm">Free – Instant results →</p>
+                </button>
+              </Tilt>
+            </Reveal>
           </div>
         </div>
       </section>
 
       {/* ── INVESTOR SECTION ── */}
-      <section className="py-20 px-4 bg-black text-white border-b border-gray-800">
-        <div className="max-w-6xl mx-auto">
+      <section className="relative overflow-hidden py-20 px-4 bg-black text-white border-b border-gray-800">
+        <div className="uh-aurora" aria-hidden="true">
+          <span className="uh-a1" />
+          <span className="uh-a2" />
+        </div>
+        <div className="relative max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
+            <Reveal variant="left">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-yellow-400/10 border border-yellow-400/20 rounded-full text-yellow-400 text-xs font-bold mb-6 uppercase tracking-wider">
                 🪙 UHR Token
               </div>
@@ -483,30 +965,34 @@ export default function Home() {
                   { label: 'Total Supply', value: '1,000,000,000 UHR' },
                   { label: 'Network', value: 'BNB Smart Chain (BEP20)' },
                   { label: 'Contract', value: '0xFD87...E447' },
-                ].map(item => (
-                  <div key={item.label} className="flex justify-between py-2 border-b border-white/10">
+                ].map((item, i) => (
+                  <div key={item.label} className="uh-li flex justify-between py-2 border-b border-white/10" style={v({ '--i': i, '--base': '350ms' })}>
                     <span className="text-gray-400 text-sm">{item.label}</span>
                     <span className="text-white font-semibold text-sm">{item.value}</span>
                   </div>
                 ))}
               </div>
               <div className="flex gap-3 flex-wrap">
-                <button onClick={() => window.location.href = '/tokenomics'} className="px-6 py-3 border border-white/20 text-white font-semibold rounded-xl text-sm hover:bg-white/10 transition-colors">Tokenomics</button>
-                <button onClick={() => window.location.href = '/whitepaper'} className="px-6 py-3 border border-white/20 text-white font-semibold rounded-xl text-sm hover:bg-white/10 transition-colors">Whitepaper</button>
+                <button onClick={() => window.location.href = '/tokenomics'} className="uh-lift px-6 py-3 border border-white/20 text-white font-semibold rounded-xl text-sm hover:bg-white/10">Tokenomics</button>
+                <button onClick={() => window.location.href = '/whitepaper'} className="uh-lift px-6 py-3 border border-white/20 text-white font-semibold rounded-xl text-sm hover:bg-white/10">Whitepaper</button>
               </div>
-            </div>
+            </Reveal>
             <div className="grid grid-cols-2 gap-4">
               {[
-                { icon: '💸', title: '50% Cheaper', desc: 'Pay $0.10 in UHR vs $0.20 in ETH for every identity deployment' },
-                { icon: '🔥', title: 'Deflationary', desc: '10% of all UHR fees burned permanently on every transaction' },
-                { icon: '📈', title: 'Buyback', desc: '20% of platform revenue used quarterly to buy and burn UHR' },
-                { icon: '🌍', title: 'Global Market', desc: '$50B+ document verification market with zero dominant Web3 player' },
-              ].map(item => (
-                <div key={item.title} className="bg-white/5 border border-white/10 rounded-2xl p-5">
-                  <div className="text-2xl mb-2">{item.icon}</div>
-                  <p className="font-bold text-white text-sm mb-1">{item.title}</p>
-                  <p className="text-xs text-gray-400">{item.desc}</p>
-                </div>
+                { icon: '💸', title: '50% Cheaper', desc: 'Pay $0.10 in UHR vs $0.20 in ETH for every identity deployment', anim: 'uh-beat' },
+                { icon: '🔥', title: 'Deflationary', desc: '10% of all UHR fees burned permanently on every transaction', anim: 'uh-flicker' },
+                { icon: '📈', title: 'Buyback', desc: '20% of platform revenue used quarterly to buy and burn UHR', anim: 'uh-beat' },
+                { icon: '🌍', title: 'Global Market', desc: '$50B+ document verification market with zero dominant Web3 player', anim: 'uh-beat' },
+              ].map((item, i) => (
+                <Reveal key={item.title} variant="zoom" delay={i * 110} className="h-full">
+                  <div className="uh-bob" style={v({ '--i': i })}>
+                    <div className="uh-lift uh-card h-full bg-white/5 border border-white/10 rounded-2xl p-5">
+                      <div className="text-2xl mb-2"><span className={'uh-icon ' + item.anim}>{item.icon}</span></div>
+                      <p className="font-bold text-white text-sm mb-1">{item.title}</p>
+                      <p className="text-xs text-gray-400">{item.desc}</p>
+                    </div>
+                  </div>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -515,25 +1001,25 @@ export default function Home() {
 
       {/* ── CTA ── */}
       <section className="py-16 px-4 bg-white border-b border-gray-100">
-        <div className="max-w-3xl mx-auto text-center">
+        <Reveal className="max-w-3xl mx-auto text-center">
           <h2 className="text-3xl font-black text-gray-900 mb-4">Start protecting your files today.</h2>
           <p className="text-gray-500 mb-8">Give your documents a permanent identity. Check any file for authenticity. Free to start – forever.</p>
           <div className="flex gap-3 justify-center flex-wrap">
-            <button onClick={() => document.getElementById('identity-section')?.scrollIntoView({ behavior: 'smooth' })} className="px-8 py-4 bg-black text-white font-bold rounded-2xl text-sm hover:bg-gray-800 transition-colors">
+            <button onClick={() => goTo('identity-section')} className="uh-lift uh-ring px-8 py-4 bg-black text-white font-bold rounded-2xl text-sm hover:bg-gray-800">
               🔏 Give a File Permanent Identity
             </button>
-            <button onClick={() => document.getElementById('verify-section')?.scrollIntoView({ behavior: 'smooth' })} className="px-8 py-4 border-2 border-gray-200 text-gray-700 font-semibold rounded-2xl text-sm hover:border-gray-400 transition-colors">
+            <button onClick={() => goTo('verify-section', '/scan')} className="uh-lift px-8 py-4 border-2 border-gray-200 text-gray-700 font-semibold rounded-2xl text-sm hover:border-gray-400">
               🔍 Check File Authenticity
             </button>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* ── MOBILE APP SECTION ── */}
       <section className="py-20 px-4 bg-gray-50 border-b border-gray-100">
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
+            <Reveal variant="left">
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-black text-white rounded-full text-xs font-bold mb-6 uppercase tracking-wider">
                 📱 Mobile App
               </div>
@@ -549,8 +1035,8 @@ export default function Home() {
                   'Verify documents on the go',
                   'Instant blockchain confirmation',
                   'Access your full seal history',
-                ].map(f => (
-                  <li key={f} className="flex items-center gap-3 text-sm text-gray-700">
+                ].map((f, i) => (
+                  <li key={f} className="uh-li flex items-center gap-3 text-sm text-gray-700" style={v({ '--i': i, '--base': '300ms' })}>
                     <span className="w-5 h-5 bg-black rounded-full flex items-center justify-center text-white text-xs flex-shrink-0">✓</span>
                     {f}
                   </li>
@@ -560,7 +1046,7 @@ export default function Home() {
                 {/* Google Play Button */}
                 <button
                   onClick={() => openAppModal('android')}
-                  className="flex items-center gap-3 px-5 py-3 bg-black text-white rounded-2xl hover:bg-gray-800 transition-colors border-0 cursor-pointer"
+                  className="uh-lift flex items-center gap-3 px-5 py-3 bg-black text-white rounded-2xl hover:bg-gray-800 border-0 cursor-pointer"
                 >
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
                     <path d="M3.18 23.76c.35.2.74.24 1.12.12l12.2-6.89-2.64-2.64-10.68 9.41zm16.28-9.18L16.8 12l2.66-2.58-9.96-5.62c-.38-.22-.82-.24-1.2-.06l10.16 10.84zm-16.28-9.34L13.86 14.4l2.64-2.64L4.3.12C3.92-.08 3.53-.04 3.18.16c-.58.33-.58 1.1 0 1.44l-.58 3.64zm15.36 5.44L16.8 12l1.94-1.92c.64-.36.64-1.28 0-1.64l-2.08-1.18L14 9.92l2.66 2.66-2.66 2.66 2.66 2.66 2.08-1.18c.64-.36.64-1.28 0-1.64z"/>
@@ -574,7 +1060,7 @@ export default function Home() {
                 {/* App Store Button */}
                 <button
                   onClick={() => openAppModal('ios')}
-                  className="flex items-center gap-3 px-5 py-3 bg-black text-white rounded-2xl hover:bg-gray-800 transition-colors border-0 cursor-pointer"
+                  className="uh-lift flex items-center gap-3 px-5 py-3 bg-black text-white rounded-2xl hover:bg-gray-800 border-0 cursor-pointer"
                 >
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
                     <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
@@ -585,11 +1071,11 @@ export default function Home() {
                   </div>
                 </button>
               </div>
-            </div>
+            </Reveal>
 
             {/* Phone mockup */}
-            <div className="flex justify-center lg:justify-end">
-              <div className="relative">
+            <Reveal variant="right" delay={100} className="flex justify-center lg:justify-end">
+              <div className="uh-float relative">
                 {/* Phone frame */}
                 <div className="w-64 h-[520px] bg-black rounded-[3rem] border-4 border-gray-800 shadow-2xl overflow-hidden relative">
                   {/* Notch */}
@@ -607,17 +1093,18 @@ export default function Home() {
                     <div className="bg-black rounded-2xl p-4 mb-3">
                       <p className="text-white text-xs font-bold mb-1">🔏 Seal Document</p>
                       <p className="text-gray-400 text-xs">Drop any file to give it a permanent blockchain identity</p>
-                      <div className="mt-3 border border-dashed border-gray-600 rounded-xl p-3 text-center">
-                        <p className="text-gray-500 text-xs">Tap to upload</p>
+                      <div className="uh-dash mt-3 border border-dashed border-gray-600 rounded-xl p-3 text-center">
+                        <p className="text-xs" style={{ color: 'inherit' }}>Tap to upload</p>
                       </div>
                     </div>
                     {/* Mock verify card */}
-                    <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 mb-3">
+                    <div className="uh-scan bg-gray-50 border border-gray-200 rounded-2xl p-4 mb-3">
                       <p className="text-gray-900 text-xs font-bold mb-1">🧬 Verify File</p>
                       <div className="flex items-center gap-2 mt-2">
                         <div className="flex-1 bg-green-100 rounded-lg p-2">
                           <p className="text-green-700 text-xs font-bold">Trust Score</p>
-                          <p className="text-green-900 text-lg font-black">94</p>
+                          <p className="text-green-900 text-lg font-black"><CountUp to={94} duration={1800} /></p>
+                          <div className="uh-bar"><span /></div>
                         </div>
                         <div className="flex-1 bg-gray-100 rounded-lg p-2">
                           <p className="text-gray-500 text-xs">AI Detection</p>
@@ -628,7 +1115,7 @@ export default function Home() {
                     {/* Bottom nav mock */}
                     <div className="mt-auto border-t border-gray-100 pt-3 flex justify-around">
                       {['🔏', '🧬', '🔍', '👤'].map((icon, i) => (
-                        <div key={i} className={`text-lg ${i === 0 ? 'opacity-100' : 'opacity-30'}`}>{icon}</div>
+                        <div key={i} className="uh-navicon text-lg" style={v({ '--i': i })}>{icon}</div>
                       ))}
                     </div>
                   </div>
@@ -636,7 +1123,7 @@ export default function Home() {
                 {/* Glow effect */}
                 <div className="absolute -inset-4 bg-black/5 rounded-[4rem] -z-10 blur-xl" />
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -657,15 +1144,15 @@ export default function Home() {
               <div>
                 <p className="text-xs text-gray-400 mb-2">Follow us</p>
                 <div className="flex gap-2 flex-wrap">
-                  <button onClick={() => window.open('https://x.com/uhrate_official', '_blank')} className="flex items-center gap-1 px-2.5 py-1.5 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors bg-transparent border-0 cursor-pointer">
+                  <button onClick={() => window.open('https://x.com/uhrate_official', '_blank')} className="uh-lift flex items-center gap-1 px-2.5 py-1.5 bg-gray-100 rounded-lg hover:bg-gray-200 border-0 cursor-pointer">
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
                     <span className="text-xs text-gray-600">X</span>
                   </button>
-                  <button onClick={() => window.open('https://t.me/uhrateofficial', '_blank')} className="flex items-center gap-1 px-2.5 py-1.5 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors bg-transparent border-0 cursor-pointer">
+                  <button onClick={() => window.open('https://t.me/uhrateofficial', '_blank')} className="uh-lift flex items-center gap-1 px-2.5 py-1.5 bg-gray-100 rounded-lg hover:bg-gray-200 border-0 cursor-pointer">
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248-1.97 9.289c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.088 14.86l-2.95-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.718.726z"/></svg>
                     <span className="text-xs text-gray-600">Telegram</span>
                   </button>
-                  <button onClick={() => window.open('https://www.instagram.com/uhrate', '_blank')} className="flex items-center gap-1 px-2.5 py-1.5 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors bg-transparent border-0 cursor-pointer">
+                  <button onClick={() => window.open('https://www.instagram.com/uhrate', '_blank')} className="uh-lift flex items-center gap-1 px-2.5 py-1.5 bg-gray-100 rounded-lg hover:bg-gray-200 border-0 cursor-pointer">
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
                     <span className="text-xs text-gray-600">Instagram</span>
                   </button>
@@ -686,7 +1173,7 @@ export default function Home() {
                   { label: 'Bulk Verification', href: '/enterprise' },
                   { label: 'Developer API', href: '/api-marketplace' },
                 ].map(item => (
-                  <button key={item.href} onClick={() => window.location.href = item.href} className="block text-xs text-gray-500 hover:text-gray-900 bg-transparent border-0 cursor-pointer text-left">{item.label}</button>
+                  <button key={item.href} onClick={() => window.location.href = item.href} className="uh-link block text-xs text-gray-500 hover:text-gray-900 bg-transparent border-0 cursor-pointer text-left">{item.label}</button>
                 ))}
               </div>
             </div>
@@ -700,7 +1187,7 @@ export default function Home() {
                   { label: 'Investors', href: '/investors' },
                   { label: 'Analytics', href: '/analytics' },
                 ].map(item => (
-                  <button key={item.href} onClick={() => window.location.href = item.href} className="block text-xs text-gray-500 hover:text-gray-900 bg-transparent border-0 cursor-pointer text-left">{item.label}</button>
+                  <button key={item.href} onClick={() => window.location.href = item.href} className="uh-link block text-xs text-gray-500 hover:text-gray-900 bg-transparent border-0 cursor-pointer text-left">{item.label}</button>
                 ))}
               </div>
             </div>
@@ -713,7 +1200,7 @@ export default function Home() {
                   { label: 'Terms of Service', href: '/terms' },
                   { label: 'Privacy Policy', href: '/privacy' },
                 ].map(item => (
-                  <button key={item.href} onClick={() => window.location.href = item.href} className="block text-xs text-gray-500 hover:text-gray-900 bg-transparent border-0 cursor-pointer text-left">{item.label}</button>
+                  <button key={item.href} onClick={() => window.location.href = item.href} className="uh-link block text-xs text-gray-500 hover:text-gray-900 bg-transparent border-0 cursor-pointer text-left">{item.label}</button>
                 ))}
                 <p className="text-xs text-gray-400 pt-2">uhrate.online</p>
               </div>
@@ -721,11 +1208,11 @@ export default function Home() {
               <div className="mt-4">
                 <p className="text-xs text-gray-400 mb-2">Mobile App</p>
                 <div className="flex flex-col gap-1.5">
-                  <button onClick={() => openAppModal('android')} className="flex items-center gap-2 px-3 py-1.5 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors border-0 cursor-pointer w-full">
+                  <button onClick={() => openAppModal('android')} className="uh-lift flex items-center gap-2 px-3 py-1.5 bg-black text-white rounded-lg hover:bg-gray-800 border-0 cursor-pointer w-full">
                     <span className="text-xs">🤖</span>
                     <span className="text-xs font-semibold">Google Play</span>
                   </button>
-                  <button onClick={() => openAppModal('ios')} className="flex items-center gap-2 px-3 py-1.5 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors border-0 cursor-pointer w-full">
+                  <button onClick={() => openAppModal('ios')} className="uh-lift flex items-center gap-2 px-3 py-1.5 bg-black text-white rounded-lg hover:bg-gray-800 border-0 cursor-pointer w-full">
                     <span className="text-xs">🍎</span>
                     <span className="text-xs font-semibold">App Store</span>
                   </button>
@@ -737,7 +1224,7 @@ export default function Home() {
           {/* Partners Ticker */}
           <div className="border-t border-gray-100 pt-6 mb-6">
             <p className="text-xs text-gray-400 mb-4 text-center font-semibold uppercase tracking-wider">Partners & Ecosystem</p>
-            <div className="overflow-hidden relative">
+            <div className="uh-marq overflow-hidden relative">
               <div className="flex animate-marquee gap-8 whitespace-nowrap">
                 {[
                   { name: 'IQ.wiki', url: 'https://iq.wiki/wiki/uhrate', bg: 'bg-blue-600', text: 'IQ', desc: 'Listed' },
@@ -751,7 +1238,7 @@ export default function Home() {
                   { name: 'CoinGecko', url: 'https://www.coingecko.com/', bg: 'bg-green-500', text: 'G', desc: 'Listed' },
                   { name: 'CoinMarketCap', url: 'https://coinmarketcap.com/', bg: 'bg-blue-500', text: 'CMC', desc: 'Listed' },
                 ].map((partner, i) => (
-                  <a key={i} href={partner.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 border border-gray-100 rounded-xl hover:border-gray-300 hover:bg-gray-50 transition-all no-underline flex-shrink-0">
+                  <a key={i} href={partner.url} target="_blank" rel="noopener noreferrer" className="uh-lift flex items-center gap-2 px-4 py-2 border border-gray-100 rounded-xl hover:border-gray-300 hover:bg-gray-50 no-underline flex-shrink-0">
                     <div className={`w-7 h-7 ${partner.bg} rounded-lg flex items-center justify-center`}>
                       <span className="text-white text-xs font-black">{partner.text}</span>
                     </div>
@@ -772,6 +1259,14 @@ export default function Home() {
         </div>
       </footer>
 
+      {/* back to top */}
+      <button
+        className={'uh-top' + (showTop ? ' uh-show' : '')}
+        aria-label="Back to top"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      >
+        ↑
+      </button>
     </main>
   );
 }
