@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Fragment,
   useState,
   useEffect,
   useRef,
@@ -170,6 +171,67 @@ const UH_CSS = `
 .uh-top.uh-show{opacity:1;transform:none;pointer-events:auto}
 .uh-top:hover{background:#1f2937}
 
+
+/* ── word-by-word headings ── */
+@keyframes uh-wordup{from{transform:translateY(110%) rotate(4deg);opacity:0}to{transform:none;opacity:1}}
+.uh-sw{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em}
+.uh-sw-i{display:inline-block;transform:translateY(110%);opacity:0}
+.uh-in .uh-sw-i{animation:uh-wordup .85s var(--uh-ease) both;animation-delay:calc(var(--i,0) * 75ms + 120ms)}
+
+/* ── magnetic buttons ── */
+.uh-mag{display:inline-block;transition:transform .3s var(--uh-ease)}
+
+/* ── rotating gradient border ── */
+@property --uh-ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes uh-spinang{to{--uh-ang:360deg}}
+.uh-conic{border-radius:1.5rem;padding:2px;height:100%;background:conic-gradient(from var(--uh-ang),#facc15,#4ade80,#60a5fa,#c084fc,#facc15);animation:uh-spinang 4s linear infinite}
+
+/* ── ticker bands ── */
+@keyframes uh-slide-l{to{transform:translateX(-50%)}}
+@keyframes uh-slide-r{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.uh-band{overflow:hidden;background:#000;color:#fff;white-space:nowrap;padding:18px 0;border-top:1px solid #111827;border-bottom:1px solid #111827}
+.uh-track{display:inline-flex;align-items:center;gap:2.5rem;animation:uh-slide-l 42s linear infinite;will-change:transform}
+.uh-track.r{animation-name:uh-slide-r;animation-duration:52s}
+.uh-band:hover .uh-track{animation-play-state:paused}
+.uh-big{font-size:clamp(1.5rem,3.2vw,2.4rem);font-weight:900;letter-spacing:-.01em;text-transform:uppercase;color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.75)}
+.uh-big.fill{color:#fff;-webkit-text-stroke:0}
+.uh-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6b7280}
+.uh-spark{color:#4ade80;font-size:1.2rem;display:inline-block;animation:uh-spinslow 6s linear infinite}
+@keyframes uh-spinslow{to{transform:rotate(360deg)}}
+
+/* ── hero network canvas ── */
+.uh-net{position:absolute;inset:0;width:100%;height:100%}
+
+/* ── seal walkthrough ── */
+@keyframes uh-burst{from{transform:scale(.4);opacity:.85}to{transform:scale(2.6);opacity:0}}
+.uh-stage{position:relative;overflow:hidden;background:#000;border:1px solid #1f2937;border-radius:1.5rem}
+.uh-stage::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(600px circle at 15% 0%,rgba(74,222,128,.14),transparent 60%),radial-gradient(500px circle at 90% 100%,rgba(96,165,250,.12),transparent 60%)}
+.uh-dc{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:1rem;padding:1.25rem;opacity:.3;transform:translateY(10px) scale(.97);
+  transition:opacity .6s var(--uh-ease),transform .6s var(--uh-ease),border-color .6s,box-shadow .6s}
+.uh-dc.on{opacity:1;transform:none}
+.uh-dc.now{border-color:rgba(74,222,128,.55);box-shadow:0 0 0 1px rgba(74,222,128,.22),0 0 44px -10px rgba(74,222,128,.5)}
+.uh-dconn{position:relative;width:44px;height:2px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;flex-shrink:0}
+.uh-dconn i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#4ade80,#60a5fa);transition:transform .8s var(--uh-ease)}
+.uh-dconn.on i{transform:scaleX(1)}
+.uh-filebox{position:relative;overflow:hidden;border-radius:.75rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:.9rem;display:flex;align-items:center;gap:.75rem}
+.uh-filebox.scanning::after{content:'';position:absolute;left:0;right:0;height:34px;top:-34px;background:linear-gradient(to bottom,transparent,rgba(74,222,128,.45),transparent);animation:uh-scan 1.2s ease-in-out infinite}
+.uh-hashbox{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.05em;line-height:1.75;color:#86efac;min-height:42px;white-space:nowrap}
+.uh-blk{width:34px;height:34px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);flex-shrink:0}
+.uh-lk{width:10px;height:2px;background:rgba(255,255,255,.22);flex-shrink:0}
+.uh-blk-new{opacity:0;transform:translateX(46px) scale(.5);border-color:#4ade80;background:rgba(74,222,128,.2);transition:opacity .6s var(--uh-ease),transform .7s var(--uh-ease)}
+.uh-dc.on .uh-blk-new{opacity:1;transform:none}
+.uh-cert{position:relative;border-radius:.75rem;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);padding:1rem;min-height:92px}
+.uh-stamp{position:absolute;right:10px;bottom:10px;padding:4px 10px;border:2px solid #4ade80;color:#4ade80;border-radius:8px;font-weight:900;font-size:12px;letter-spacing:.12em;
+  opacity:0;transform:scale(2.4) rotate(-18deg);transition:opacity .35s,transform .55s cubic-bezier(.2,1.5,.4,1)}
+.uh-dc.on .uh-stamp{opacity:1;transform:scale(1) rotate(-8deg)}
+.uh-burst{position:absolute;right:30px;bottom:14px;width:40px;height:40px;border-radius:50%;border:2px solid #4ade80;animation:uh-burst .9s ease-out both;pointer-events:none}
+.uh-cap{animation:uh-fade .5s ease both}
+.uh-pdot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);transition:background .4s,transform .4s}
+.uh-pdot.on{background:#4ade80;transform:scale(1.3)}
+
+/* ── scroll parallax ── */
+.uh-par{transform:translate3d(0,var(--py,0px),0);will-change:transform}
+
 /* ── accessibility ── */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0ms!important}
@@ -307,6 +369,348 @@ function CountUp({ to, suffix = '', duration = 1700 }: { to: number; suffix?: st
   );
 }
 
+
+/** Splits a heading into words that rise into view one by one. */
+function Split({ text }: { text: string }) {
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {text.split(' ').map((w, i) => (
+          <Fragment key={i}>
+            <span className="uh-sw"><span className="uh-sw-i" style={v({ '--i': i })}>{w}</span></span>{' '}
+          </Fragment>
+        ))}
+      </span>
+    </>
+  );
+}
+
+/** Button wrapper that leans toward the cursor. */
+function Magnetic({ children, strength = 0.22 }: { children: ReactNode; strength?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const move = (e: ReactPointerEvent<HTMLSpanElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2);
+    const dy = e.clientY - (r.top + r.height / 2);
+    el.style.transform = 'translate(' + dx * strength + 'px,' + dy * strength + 'px)';
+  };
+  const leave = () => {
+    if (ref.current) ref.current.style.transform = '';
+  };
+  return (
+    <span ref={ref} className="uh-mag" onPointerMove={move} onPointerLeave={leave}>
+      {children}
+    </span>
+  );
+}
+
+/** Living blockchain network behind the hero: drifting nodes, links, data pulses, cursor attraction. */
+function HeroNet() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    type Node = { x: number; y: number; vx: number; vy: number; r: number };
+    type Pulse = { a: Node; b: Node; t: number; s: number };
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const LINK = 135;
+    let w = 0;
+    let h = 0;
+    let nodes: Node[] = [];
+    let pulses: Pulse[] = [];
+    let visible = true;
+    let raf = 0;
+    let tick = 0;
+    const mouse = { x: -9999, y: -9999 };
+
+    const resize = () => {
+      const r = canvas.getBoundingClientRect();
+      w = r.width;
+      h = r.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round(Math.min(72, Math.max(26, (w * h) / 15000)));
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.42,
+        vy: (Math.random() - 0.5) * 0.42,
+        r: 1.3 + Math.random() * 1.9,
+      }));
+      pulses = [];
+    };
+
+    const frame = () => {
+      raf = requestAnimationFrame(frame);
+      if (!visible) return;
+      tick++;
+      ctx.clearRect(0, 0, w, h);
+
+      for (const n of nodes) {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > w) n.vx *= -1;
+        if (n.y < 0 || n.y > h) n.vy *= -1;
+        const dx = mouse.x - n.x;
+        const dy = mouse.y - n.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 190 && d > 1) {
+          n.x += (dx / d) * 0.45;
+          n.y += (dy / d) * 0.45;
+        }
+      }
+
+      // links
+      ctx.lineWidth = 1;
+      const near: [Node, Node][] = [];
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i];
+          const b = nodes[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < LINK) {
+            ctx.strokeStyle = 'rgba(17,24,39,' + ((1 - d / LINK) * 0.2).toFixed(3) + ')';
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+            if (d < LINK * 0.8) near.push([a, b]);
+          }
+        }
+      }
+
+      // cursor links
+      for (const n of nodes) {
+        const d = Math.hypot(mouse.x - n.x, mouse.y - n.y);
+        if (d < 190) {
+          ctx.strokeStyle = 'rgba(34,197,94,' + ((1 - d / 190) * 0.55).toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.stroke();
+        }
+      }
+
+      // nodes
+      ctx.fillStyle = 'rgba(17,24,39,0.5)';
+      for (const n of nodes) {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // data pulses travelling along links
+      if (tick % 22 === 0 && near.length && pulses.length < 14) {
+        const [a, b] = near[Math.floor(Math.random() * near.length)];
+        pulses.push({ a, b, t: 0, s: 0.018 + Math.random() * 0.014 });
+      }
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        const p = pulses[i];
+        p.t += p.s;
+        if (p.t >= 1) {
+          pulses.splice(i, 1);
+          continue;
+        }
+        const x = p.a.x + (p.b.x - p.a.x) * p.t;
+        const y = p.a.y + (p.b.y - p.a.y) * p.t;
+        ctx.fillStyle = 'rgba(34,197,94,0.22)';
+        ctx.beginPath();
+        ctx.arc(x, y, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(34,197,94,0.95)';
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    const onMove = (e: MouseEvent) => {
+      const r = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - r.left;
+      mouse.y = e.clientY - r.top;
+    };
+    const onLeave = () => {
+      mouse.x = -9999;
+      mouse.y = -9999;
+    };
+    const onVis = () => {
+      visible = !document.hidden && inView;
+    };
+
+    let inView = true;
+    const io = new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      onVis();
+    });
+    io.observe(canvas);
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+    resize();
+    raf = requestAnimationFrame(frame);
+    window.addEventListener('mousemove', onMove, { passive: true });
+    document.addEventListener('mouseleave', onLeave);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      ro.disconnect();
+      window.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseleave', onLeave);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
+  return <canvas ref={ref} className="uh-net" aria-hidden="true" />;
+}
+
+const DEMO_HASH = 'e3b0c442 98fc1c14 9afbf4c8 996fb924';
+const DEMO_CAPTIONS = [
+  'Uploading contract.pdf…',
+  'Generating the SHA-256 fingerprint…',
+  'Writing the hash to the blockchain…',
+  'Identity issued. Verifiable forever.',
+  'Identity issued. Verifiable forever.',
+];
+
+/** Looping animated walkthrough: file → fingerprint → blockchain → certificate. */
+function SealDemo() {
+  const [ref, seen] = useInView<HTMLDivElement>(0.25);
+  const [p, setP] = useState(0);
+  const [scr, setScr] = useState('');
+
+  useEffect(() => {
+    if (!seen) return;
+    const id = setInterval(() => setP(x => (x + 1) % 5), 1800);
+    return () => clearInterval(id);
+  }, [seen]);
+
+  useEffect(() => {
+    if (p !== 1) return;
+    const hex = '0123456789abcdef';
+    const id = setInterval(() => {
+      let out = '';
+      for (let i = 0; i < 32; i++) {
+        out += hex[Math.floor(Math.random() * 16)];
+        if (i % 8 === 7 && i < 31) out += ' ';
+      }
+      setScr(out);
+    }, 70);
+    return () => clearInterval(id);
+  }, [p]);
+
+  const hashText = p < 1 ? '········ ········ ········ ········' : p === 1 ? scr || DEMO_HASH : DEMO_HASH;
+  const col = (i: number) => 'uh-dc' + (p >= i ? ' on' : '') + (p === i || (i === 3 && p === 4) ? ' now' : '');
+
+  return (
+    <div ref={ref} className="uh-stage p-5 sm:p-8">
+      <div className="relative flex flex-col lg:flex-row lg:items-stretch gap-4 lg:gap-0">
+        {/* 1 · file */}
+        <div className={'flex-1 ' + col(0)}>
+          <p className="text-xs font-mono text-gray-500 mb-3">01 · FILE</p>
+          <div className={'uh-filebox' + (p === 0 ? ' scanning' : '')}>
+            <span className="text-3xl">📄</span>
+            <div>
+              <p className="text-white text-sm font-bold">contract.pdf</p>
+              <p className="text-gray-400 text-xs">2.4 MB · any file type</p>
+            </div>
+          </div>
+          <p className="text-gray-400 text-xs mt-3 leading-relaxed">Drop in a document, image, video or audio file.</p>
+        </div>
+
+        <div className={'uh-dconn hidden lg:block self-center' + (p >= 1 ? ' on' : '')}><i /></div>
+
+        {/* 2 · fingerprint */}
+        <div className={'flex-1 ' + col(1)}>
+          <p className="text-xs font-mono text-gray-500 mb-3">02 · FINGERPRINT</p>
+          <div className="uh-hashbox">
+            {[0, 2].map(i => (
+              <div key={i}>{hashText.split(' ').slice(i, i + 2).join(' ')}</div>
+            ))}
+          </div>
+          <p className="text-gray-400 text-xs mt-3 leading-relaxed">A unique SHA-256 hash – the file&apos;s permanent DNA.</p>
+        </div>
+
+        <div className={'uh-dconn hidden lg:block self-center' + (p >= 2 ? ' on' : '')}><i /></div>
+
+        {/* 3 · blockchain */}
+        <div className={'flex-1 ' + col(2)}>
+          <p className="text-xs font-mono text-gray-500 mb-3">03 · BLOCKCHAIN</p>
+          <div className="flex items-center overflow-hidden py-1">
+            <span className="uh-blk" />
+            <span className="uh-lk" />
+            <span className="uh-blk" />
+            <span className="uh-lk" />
+            <span className="uh-blk uh-blk-new" />
+          </div>
+          <p className="text-gray-400 text-xs mt-3 leading-relaxed">Your hash is written on-chain: ETH, BNB, Base or Polygon.</p>
+        </div>
+
+        <div className={'uh-dconn hidden lg:block self-center' + (p >= 3 ? ' on' : '')}><i /></div>
+
+        {/* 4 · certificate */}
+        <div className={'flex-1 ' + col(3)}>
+          <p className="text-xs font-mono text-gray-500 mb-3">04 · IDENTITY</p>
+          <div className="uh-cert">
+            <p className="text-white text-xs font-black tracking-widest">UHRATE</p>
+            <p className="text-gray-400 text-xs mt-1">NFT certificate</p>
+            <span className="uh-stamp">✓ SEALED</span>
+            {p === 3 && <span key="burst" className="uh-burst" />}
+          </div>
+          <p className="text-gray-400 text-xs mt-3 leading-relaxed">Download the certificate and share the proof.</p>
+        </div>
+      </div>
+
+      <div className="relative flex items-center justify-between gap-4 mt-6 pt-5 border-t border-white/10">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="uh-dot"><span className="uh-dot-ping" /></span>
+          <p key={p} className="uh-cap text-sm text-gray-300 truncate">{DEMO_CAPTIONS[p]}</p>
+        </div>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          {[0, 1, 2, 3].map(i => (
+            <span key={i} className={'uh-pdot' + (p >= i ? ' on' : '')} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const BAND_A = ['Seal', 'Verify', 'Lookup', 'Permanent Identity', 'Proof of Existence', 'Deepfake Detection', 'NFT Certificate'];
+const BAND_B = ['SHA-256', 'BNB Smart Chain', 'Ethereum', 'Base', 'Polygon', 'BEP20', 'Immutable', 'Verifiable Forever'];
+
+/** Two opposing infinite ticker rows. */
+function Band() {
+  const row = (items: string[], cls: string, big: boolean) => (
+    <div className="overflow-hidden">
+      <div className={'uh-track ' + cls}>
+        {[0, 1].map(k =>
+          items.map((t, i) => (
+            <Fragment key={k + '-' + i}>
+              <span className={big ? 'uh-big' + (i % 2 ? ' fill' : '') : 'uh-mono'}>{t}</span>
+              <span className="uh-spark" aria-hidden="true">✦</span>
+            </Fragment>
+          ))
+        )}
+      </div>
+    </div>
+  );
+  return (
+    <div className="uh-band" aria-hidden="true">
+      {row(BAND_A, '', true)}
+      <div className="h-3" />
+      {row(BAND_B, 'r', false)}
+    </div>
+  );
+}
+
 export default function Home() {
   const [result, setResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
@@ -337,12 +741,21 @@ export default function Home() {
   // scroll progress bar, header shadow, hero parallax, back-to-top
   useEffect(() => {
     let ticking = false;
+    const par = Array.from(document.querySelectorAll<HTMLElement>('[data-par]'));
     const update = () => {
       const root = document.documentElement;
       const max = root.scrollHeight - root.clientHeight;
       const top = root.scrollTop || window.scrollY;
       if (progressRef.current) progressRef.current.style.transform = 'scaleX(' + (max > 0 ? top / max : 0) + ')';
       if (heroRef.current && top < 1400) heroRef.current.style.setProperty('--sy', String(top));
+      const vh = window.innerHeight;
+      for (const el of par) {
+        const host = el.parentElement;
+        if (!host) continue;
+        const r = host.getBoundingClientRect();
+        if (r.bottom < -300 || r.top > vh + 300) continue;
+        el.style.setProperty('--py', ((r.top + r.height / 2 - vh / 2) * -0.07).toFixed(1) + 'px');
+      }
       setScrolled(top > 8);
       setShowTop(top > 700);
       ticking = false;
@@ -609,6 +1022,7 @@ export default function Home() {
         {/* animated background */}
         <div className="uh-bg" aria-hidden="true">
           <div className="uh-grid" />
+          <HeroNet />
           <div className="uh-parallax">
             <div className="uh-blob uh-b1" />
             <div className="uh-blob uh-b2" />
@@ -669,24 +1083,24 @@ export default function Home() {
             UHRATE is the decentralized notary for the digital world. Give any file – document, image, video, audio – a permanent, immutable blockchain identity that proves its existence, ownership, and authenticity forever.
           </p>
           <div className="uh-hero-in flex gap-3 justify-center flex-wrap mb-16" style={v({ '--d': '640ms' })}>
-            <button
+            <Magnetic><button
               onClick={() => window.location.href = '/seal'}
               className="uh-lift uh-sheen px-8 py-4 bg-black text-white font-bold rounded-2xl text-base hover:bg-gray-800 shadow-lg"
             >
               🔏 Seal <span className="uh-arrow">→</span>
-            </button>
-            <button
+            </button></Magnetic>
+            <Magnetic><button
               onClick={() => window.location.href = '/scan'}
               className="uh-lift px-8 py-4 border-2 border-gray-200 text-gray-700 font-semibold rounded-2xl text-base hover:border-gray-400 bg-white/60"
             >
               ✅ Verify – Free
-            </button>
-            <button
+            </button></Magnetic>
+            <Magnetic><button
               onClick={() => window.location.href = '/lookup'}
               className="uh-lift px-8 py-4 border-2 border-gray-100 text-gray-600 font-semibold rounded-2xl text-base hover:border-gray-300 bg-white/60"
             >
               🔍 File Lookup
-            </button>
+            </button></Magnetic>
           </div>
 
           {/* Stats */}
@@ -710,11 +1124,28 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── TICKER BAND ── */}
+      <Band />
+
+      {/* ── LIVE WALKTHROUGH ── */}
+      <section className="py-20 px-4 bg-white border-b border-gray-100">
+        <div className="max-w-6xl mx-auto">
+          <Reveal className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-black text-white rounded-full text-xs font-bold mb-4">▶ Live walkthrough</div>
+            <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-3"><Split text="Watch a file get its identity" /></h2>
+            <p className="text-gray-500 max-w-xl mx-auto">From upload to permanent blockchain record – in four moves.</p>
+          </Reveal>
+          <Reveal variant="zoom">
+            <SealDemo />
+          </Reveal>
+        </div>
+      </section>
+
       {/* ── TWO PRODUCTS ── */}
       <section className="py-16 px-4 bg-gray-50 border-b border-gray-100">
         <div className="max-w-5xl mx-auto">
           <Reveal className="text-center mb-10">
-            <h2 className="text-3xl font-black text-gray-900 mb-3">Two powerful tools. One platform.</h2>
+            <h2 className="text-3xl font-black text-gray-900 mb-3"><Split text="Two powerful tools. One platform." /></h2>
             <p className="text-gray-500">UHRATE gives you both – permanent digital identity and instant authenticity verification</p>
           </Reveal>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -801,7 +1232,7 @@ export default function Home() {
       <section className="py-20 px-4 bg-white border-b border-gray-100">
         <div className="max-w-6xl mx-auto">
           <Reveal className="text-center mb-14">
-            <h2 className="text-3xl font-black text-gray-900 mb-3">Why every file needs a permanent identity</h2>
+            <h2 className="text-3xl font-black text-gray-900 mb-3"><Split text="Why every file needs a permanent identity" /></h2>
             <p className="text-gray-500 max-w-2xl mx-auto">In a world of deepfakes, AI generation, and digital fraud – provenance is everything. UHRATE makes it impossible to fake the origin of a file.</p>
           </Reveal>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -830,7 +1261,7 @@ export default function Home() {
       <section className="py-20 px-4 bg-black text-white border-b border-gray-800">
         <div className="max-w-5xl mx-auto">
           <Reveal className="text-center mb-14">
-            <h2 className="text-3xl font-black mb-3">How digital identity works</h2>
+            <h2 className="text-3xl font-black mb-3"><Split text="How digital identity works" /></h2>
             <p className="text-gray-400">From file to permanent blockchain record in under 60 seconds</p>
           </Reveal>
           <Reveal className="relative">
@@ -865,7 +1296,7 @@ export default function Home() {
         <div className="max-w-3xl mx-auto">
           <Reveal className="text-center mb-8">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-black text-white rounded-full text-xs font-bold mb-4">🔏 Give Your File a Permanent Identity</div>
-            <h2 className="text-3xl font-black text-gray-900 mb-3">Identity Registry</h2>
+            <h2 className="text-3xl font-black text-gray-900 mb-3"><Split text="Identity Registry" /></h2>
             <p className="text-gray-500">Choose the type of document to register on the blockchain</p>
           </Reveal>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
@@ -905,18 +1336,20 @@ export default function Home() {
       <section className="py-16 px-4 bg-white border-b border-gray-100">
         <div className="max-w-5xl mx-auto">
           <Reveal className="text-center mb-10">
-            <h2 className="text-3xl font-black text-gray-900 mb-3">Three powerful tools. One platform.</h2>
+            <h2 className="text-3xl font-black text-gray-900 mb-3"><Split text="Three powerful tools. One platform." /></h2>
             <p className="text-gray-500">Everything you need to protect, analyse, and verify digital files</p>
           </Reveal>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <Reveal delay={0} className="h-full">
               <Tilt className="h-full rounded-3xl uh-glow-dark">
-                <button onClick={() => window.location.href = '/seal'} className="uh-card w-full h-full bg-black text-white rounded-3xl p-8 text-left cursor-pointer border-0 hover:bg-gray-900 transition-colors">
+                <div className="uh-conic">
+                <button onClick={() => window.location.href = '/seal'} className="uh-card w-full h-full bg-black text-white rounded-[22px] p-8 text-left cursor-pointer border-0 hover:bg-gray-900 transition-colors">
                   <div className="uh-icon text-4xl mb-4 inline-block">🔏</div>
                   <h3 className="text-xl font-black mb-2">Seal</h3>
                   <p className="text-gray-300 text-sm mb-4">Give any file a permanent, immutable identity on the blockchain. Proof of existence, ownership, and authenticity – forever.</p>
                   <p className="text-yellow-400 font-bold text-sm">$0.20 · or $0.10 in UHR →</p>
                 </button>
+                </div>
               </Tilt>
             </Reveal>
             <Reveal delay={120} className="h-full">
@@ -955,7 +1388,7 @@ export default function Home() {
               <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-yellow-400/10 border border-yellow-400/20 rounded-full text-yellow-400 text-xs font-bold mb-6 uppercase tracking-wider">
                 🪙 UHR Token
               </div>
-              <h2 className="text-3xl sm:text-4xl font-black mb-4">Invest in the trust infrastructure of the internet</h2>
+              <h2 className="text-3xl sm:text-4xl font-black mb-4"><Split text="Invest in the trust infrastructure of the internet" /></h2>
               <p className="text-gray-400 mb-6 leading-relaxed">
                 UHRATE is building the decentralized notary layer for the digital world. Every document, credential, and piece of content that needs permanent proof of existence will need UHRATE. UHR powers the entire network.
               </p>
@@ -1002,15 +1435,19 @@ export default function Home() {
       {/* ── CTA ── */}
       <section className="py-16 px-4 bg-white border-b border-gray-100">
         <Reveal className="max-w-3xl mx-auto text-center">
-          <h2 className="text-3xl font-black text-gray-900 mb-4">Start protecting your files today.</h2>
+          <h2 className="text-3xl font-black text-gray-900 mb-4"><Split text="Start protecting your files today." /></h2>
           <p className="text-gray-500 mb-8">Give your documents a permanent identity. Check any file for authenticity. Free to start – forever.</p>
           <div className="flex gap-3 justify-center flex-wrap">
-            <button onClick={() => goTo('identity-section')} className="uh-lift uh-ring px-8 py-4 bg-black text-white font-bold rounded-2xl text-sm hover:bg-gray-800">
-              🔏 Give a File Permanent Identity
-            </button>
-            <button onClick={() => goTo('verify-section', '/scan')} className="uh-lift px-8 py-4 border-2 border-gray-200 text-gray-700 font-semibold rounded-2xl text-sm hover:border-gray-400">
-              🔍 Check File Authenticity
-            </button>
+            <Magnetic>
+              <button onClick={() => goTo('identity-section')} className="uh-lift uh-ring px-8 py-4 bg-black text-white font-bold rounded-2xl text-sm hover:bg-gray-800">
+                🔏 Give a File Permanent Identity
+              </button>
+            </Magnetic>
+            <Magnetic>
+              <button onClick={() => goTo('verify-section', '/scan')} className="uh-lift px-8 py-4 border-2 border-gray-200 text-gray-700 font-semibold rounded-2xl text-sm hover:border-gray-400">
+                🔍 Check File Authenticity
+              </button>
+            </Magnetic>
           </div>
         </Reveal>
       </section>
@@ -1023,9 +1460,7 @@ export default function Home() {
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-black text-white rounded-full text-xs font-bold mb-6 uppercase tracking-wider">
                 📱 Mobile App
               </div>
-              <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-4">
-                UHRATE in your pocket
-              </h2>
+              <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-4"><Split text="UHRATE in your pocket" /></h2>
               <p className="text-gray-500 mb-8 leading-relaxed">
                 Seal, verify, and lookup files from anywhere. The UHRATE mobile app brings the full power of blockchain document identity to your phone – Android and iOS.
               </p>
@@ -1075,6 +1510,7 @@ export default function Home() {
 
             {/* Phone mockup */}
             <Reveal variant="right" delay={100} className="flex justify-center lg:justify-end">
+              <div className="uh-par" data-par>
               <div className="uh-float relative">
                 {/* Phone frame */}
                 <div className="w-64 h-[520px] bg-black rounded-[3rem] border-4 border-gray-800 shadow-2xl overflow-hidden relative">
@@ -1122,6 +1558,7 @@ export default function Home() {
                 </div>
                 {/* Glow effect */}
                 <div className="absolute -inset-4 bg-black/5 rounded-[4rem] -z-10 blur-xl" />
+              </div>
               </div>
             </Reveal>
           </div>
