@@ -1,8 +1,8 @@
 category,tokens,pct_of_supply,tge_tokens,tge_pct_of_category,tge_pct_of_supply,cliff_months,first_release_month,release_months,fully_unlocked_month
 Liquidity,100000000,10.00,100000000,100.00,10.00,0,0,0,0
-Community & Ecosystem,177595960,17.76,64759596,36.46,6.48,0,1,48,48
+Community & Ecosystem,177595960,17.76,53959596,30.38,5.40,0,1,48,48
 Angel Round,240404040,24.04,24040404,10.00,2.40,6,7,18,24
-Presale,12000000,1.20,1200000,10.00,0.12,6,7,18,24
+Presale,12000000,1.20,12000000,100.00,1.20,0,0,0,0
 Platform Rewards & Staking,200000000,20.00,10000000,5.00,1.00,0,1,36,36
 Team & Founders,120000000,12.00,0,0.00,0.00,12,13,36,48
 Advisors & Partners,50000000,5.00,0,0.00,0.00,6,7,24,30

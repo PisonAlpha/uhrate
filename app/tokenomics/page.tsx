@@ -217,7 +217,7 @@ export default function Tokenomics() {
           <div className="mb-8">
             <p className="text-xs font-bold tracking-widest text-gray-500">02 · TGE COMPOSITION</p>
             <h2 className="text-3xl font-bold text-gray-900 mt-1 mb-2">200,000,000 UHR at TGE, from five allocations</h2>
-            <p className="text-gray-600 max-w-3xl">Twenty percent of supply is released at the Token Generation Event. It comes from Liquidity, Community &amp; Ecosystem, Angel Round, Presale and Platform Rewards. Team &amp; Founders, Advisors &amp; Partners and Treasury &amp; Reserve contribute nothing at TGE.</p>
+            <p className="text-gray-600 max-w-3xl">Twenty percent of supply is released at the Token Generation Event. It comes from Liquidity, Community &amp; Ecosystem, Angel Round, Presale and Platform Rewards. The Presale is 100% in circulation because those tokens are already held by buyers. Team &amp; Founders, Advisors &amp; Partners and Treasury &amp; Reserve contribute nothing at TGE.</p>
           </div>
           <div className="flex h-10 rounded-xl overflow-hidden border border-gray-200 mb-6">
             {CATEGORIES.filter(c => c.tge > 0).map(c => (
@@ -261,7 +261,7 @@ export default function Tokenomics() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
               { round: 'Angel Round', price: '$0.0099', fdv: '$9.9M', raised: '$2,380,000', investor: 'Harfinance (lead)', status: 'CLOSED', color: 'bg-orange-500', terms: '10% at TGE · 6-mo cliff · 18-mo linear' },
-              { round: 'Presale', price: '$0.01', fdv: '$10M', raised: '$120,000', investor: 'Community', status: 'CLOSED', color: 'bg-red-500', terms: '10% at TGE · 6-mo cliff · 18-mo linear' },
+              { round: 'Presale', price: '$0.01', fdv: '$10M', raised: '$120,000', investor: 'Community', status: 'CLOSED', color: 'bg-red-500', terms: '100% at TGE · tokens already with buyers' },
               { round: 'CEX Listing', price: '$0.02', fdv: '$20M', raised: 'No public sale', investor: 'CEX', status: 'Q4 2026', color: 'bg-green-500', terms: '200M UHR circulating at TGE' },
             ].map(r => (
               <div key={r.round} className="bg-white border border-gray-200 rounded-2xl p-5">
@@ -374,7 +374,7 @@ export default function Tokenomics() {
               ))}
             </div>
           </div>
-          <p className="text-xs text-gray-500 mt-3">Liquidity is fully released at TGE. Platform Rewards and Community release from month 1 with no cliff, so they never show a locked period.</p>
+          <p className="text-xs text-gray-500 mt-3">Liquidity and Presale are fully released at TGE. Platform Rewards and Community release from month 1 with no cliff, so they never show a locked period.</p>
         </div>
       </section>
 
@@ -384,7 +384,7 @@ export default function Tokenomics() {
           <div className="mb-8">
             <p className="text-xs font-bold tracking-widest text-gray-500">06 · PLANNED RELEASE &amp; 07 · UNLOCK SCHEDULE</p>
             <h2 className="text-3xl font-bold text-gray-900 mt-1 mb-2">Circulating supply, month by month</h2>
-            <p className="text-gray-600 max-w-3xl">Circulating supply grows from 20% at TGE to 37.98% at month 12, 68.77% at month 24, 88.18% at month 36 and 100% at month 48. Switch the views below to see the exact figures.</p>
+            <p className="text-gray-600 max-w-3xl">Circulating supply grows from 20% at TGE to 37.89% at month 12, 68.23% at month 24, 87.91% at month 36 and 100% at month 48. Switch the views below to see the exact figures.</p>
           </div>
           <UnlockExplorer />
         </div>
