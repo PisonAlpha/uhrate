@@ -8,14 +8,13 @@ export default function Tokenomics() {
   const [copied, setCopied] = useState(false);
 
   const allocation = [
-    { category: 'Community & Ecosystem', percent: 14.76, tokens: '147,595,960', vesting: '47.43% at TGE, linear over 48 months', tge: '70,000,000', cliff: '0 months', color: 'bg-blue-500' },
+    { category: 'Community & Ecosystem', percent: 17.76, tokens: '177,595,960', vesting: '56.30% at TGE, linear over 48 months', tge: '100,000,000', cliff: '0 months', color: 'bg-blue-500' },
     { category: 'Platform Rewards & Staking', percent: 20, tokens: '200,000,000', vesting: '0% at TGE, monthly unlock over 36 months post-TGE', tge: '0', cliff: '0 months', color: 'bg-purple-500' },
     { category: 'Angel Round', percent: 24.04, tokens: '240,404,040', vesting: '0% at TGE, 6-month cliff, linear over 18 months', tge: '0', cliff: '6 months', color: 'bg-orange-500' },
     { category: 'Treasury & Reserve', percent: 10, tokens: '100,000,000', vesting: '0% at TGE, 24-month lock, DAO controlled release', tge: '0', cliff: '24 months', color: 'bg-amber-500' },
     { category: 'Presale', percent: 1.2, tokens: '12,000,000', vesting: '0% at TGE, 6-month cliff, linear over 18 months', tge: '0', cliff: '6 months', color: 'bg-red-500' },
     { category: 'Team & Founders', percent: 12, tokens: '120,000,000', vesting: '0% at TGE, 12-month cliff, linear over 36 months', tge: '0', cliff: '12 months', color: 'bg-gray-700' },
-    { category: 'Public Sale', percent: 7, tokens: '70,000,000', vesting: '100% at TGE', tge: '70,000,000', cliff: '0 months', color: 'bg-green-500' },
-    { category: 'Liquidity', percent: 6, tokens: '60,000,000', vesting: '100% at TGE for DEX/CEX liquidity', tge: '60,000,000', cliff: '0 months', color: 'bg-cyan-500' },
+    { category: 'Liquidity', percent: 10, tokens: '100,000,000', vesting: '100% at TGE for DEX/CEX liquidity', tge: '100,000,000', cliff: '0 months', color: 'bg-cyan-500' },
     { category: 'Advisors & Partners', percent: 5, tokens: '50,000,000', vesting: '0% at TGE, 6-month cliff, linear over 24 months', tge: '0', cliff: '6 months', color: 'bg-pink-500' },
   ];
 
@@ -155,11 +154,10 @@ export default function Tokenomics() {
             <h2 className="text-3xl font-bold text-gray-900 mb-4">TGE Circulating Supply</h2>
             <p className="text-gray-500">Initial circulating supply at Token Generation Event</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
             {[
-              { label: 'Public Sale (100% of 7%)', tokens: '70,000,000', pct: '7.0%', color: 'bg-green-500' },
-              { label: 'Liquidity (100% of 6%)', tokens: '60,000,000', pct: '6.0%', color: 'bg-cyan-500' },
-              { label: 'Community (47.43% of 14.76%)', tokens: '70,000,000', pct: '7.0%', color: 'bg-blue-500' },
+              { label: 'Liquidity (100% of 10%)', tokens: '100,000,000', pct: '10.0%', color: 'bg-cyan-500' },
+              { label: 'Community (56.30% of 17.76%)', tokens: '100,000,000', pct: '10.0%', color: 'bg-blue-500' },
               { label: 'All Others (cliff/locked)', tokens: '0', pct: '0%', color: 'bg-gray-300' },
             ].map(item => (
               <div key={item.label} className="bg-white border border-gray-200 rounded-2xl p-5 text-center">
@@ -184,7 +182,7 @@ export default function Tokenomics() {
               {[
                 { round: 'Angel Round', price: '$0.0099', fdv: '$9.9M', raised: '$2,380,000', investor: 'Harfinance', status: 'CLOSED', color: 'bg-orange-500' },
                 { round: 'Presale', price: '$0.01', fdv: '$10M', raised: '$120,000', investor: 'Public', status: 'CLOSED', color: 'bg-red-500' },
-                { round: 'Public Sale / Listing', price: '$0.02', fdv: '$20M', raised: 'TBD', investor: 'CEX', status: 'Q4 2026', color: 'bg-green-500' },
+                { round: 'CEX Listing', price: '$0.02', fdv: '$20M', raised: 'N/A', investor: 'CEX', status: 'Q4 2026', color: 'bg-green-500' },
               ].map(r => (
                 <div key={r.round} className="bg-white border border-gray-200 rounded-2xl p-5">
                   <div className="flex items-center justify-between mb-3">

@@ -152,12 +152,11 @@ export default function InvestorPage() {
               {[
                 { label: 'Angel Round', value: '24.04%', color: 'bg-orange-500' },
                 { label: 'Platform Rewards & Staking', value: '20%', color: 'bg-purple-500' },
-                { label: 'Community & Ecosystem', value: '14.76%', color: 'bg-blue-500' },
+                { label: 'Community & Ecosystem', value: '17.76%', color: 'bg-blue-500' },
                 { label: 'Team & Founders', value: '12%', color: 'bg-gray-700' },
-                { label: 'Public Sale', value: '7%', color: 'bg-green-500' },
                 { label: 'Treasury & Reserve', value: '10%', color: 'bg-amber-500' },
                 { label: 'Presale', value: '1.2%', color: 'bg-red-500' },
-                { label: 'Liquidity', value: '6%', color: 'bg-cyan-500' },
+                { label: 'Liquidity', value: '10%', color: 'bg-cyan-500' },
                 { label: 'Advisors & Partners', value: '5%', color: 'bg-pink-500' },
               ].map(item => (
                 <div key={item.label} className="flex items-center gap-3">
