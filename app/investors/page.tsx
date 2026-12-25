@@ -29,7 +29,7 @@ export default function InvestorPage() {
         totalVerifications: statsData.totalVerifications || 0,
         tokensSold: presaleData.data?.tokensSold || 0,
         totalRaised: presaleData.data?.totalRaised || 0,
-        presaleProgress: Math.round(((presaleData.data?.tokensSold || 0) / 80000000) * 100),
+        presaleProgress: Math.round(((presaleData.data?.tokensSold || 0) / 12000000) * 100),
       });
     } catch {}
     setLoading(false);
@@ -44,8 +44,8 @@ export default function InvestorPage() {
   const metrics = [
     { label: 'Files Sealed', value: stats.totalVerifications.toLocaleString() + '+', icon: '🔏', desc: 'Total files sealed on platform' },
     { label: 'UHR Tokens Sold', value: (stats.tokensSold / 1000000).toFixed(2) + 'M', icon: '🪙', desc: 'Presale tokens distributed' },
-    { label: 'USDT Raised', value: '$' + stats.totalRaised.toLocaleString(), icon: '💰', desc: 'Total presale funds raised' },
-    { label: 'Presale Progress', value: stats.presaleProgress + '%', icon: '📈', desc: 'Of 80M token presale allocation' },
+    { label: 'Total Funding Raised', value: '$2.5M', icon: '💰', desc: 'Angel Round $2.38M + Presale $120K' },
+    { label: 'Presale Progress', value: stats.presaleProgress + '%', icon: '📈', desc: 'Of 12M token presale allocation' },
   ];
 
   return (
@@ -106,7 +106,7 @@ export default function InvestorPage() {
           </div>
           <div className="flex justify-between text-sm text-gray-400">
             <span>{loading ? '...' : (stats.tokensSold / 1000000).toFixed(2) + 'M'} UHR sold</span>
-            <span>80M UHR total</span>
+            <span>12M UHR total</span>
           </div>
           <div className="grid grid-cols-3 gap-4 mt-6">
             {[
@@ -132,7 +132,7 @@ export default function InvestorPage() {
                 { label: 'Ticker', value: 'UHR' },
                 { label: 'Network', value: 'BNB Smart Chain (BEP20)' },
                 { label: 'Total Supply', value: '1,000,000,000 UHR' },
-                { label: 'Presale Allocation', value: '80,000,000 UHR (8%)' },
+                { label: 'Presale Allocation', value: '12,000,000 UHR (1.2%)' },
                 { label: 'Presale Price', value: '$0.01 per UHR' },
                 { label: 'Swap Price', value: '$0.02 per UHR' },
                 { label: 'Presale Contract', value: '0xaDE6...Ca08' },
@@ -150,12 +150,14 @@ export default function InvestorPage() {
             <h3 className="font-black text-gray-900 text-lg mb-4">Token Allocation</h3>
             <div className="space-y-3">
               {[
-                { label: 'Community & Ecosystem', value: '30%', color: 'bg-blue-500' },
+                { label: 'Angel Round', value: '24.04%', color: 'bg-orange-500' },
                 { label: 'Platform Rewards & Staking', value: '20%', color: 'bg-purple-500' },
-                { label: 'Team & Founders', value: '15%', color: 'bg-gray-700' },
-                { label: 'Public Sale', value: '12%', color: 'bg-green-500' },
+                { label: 'Community & Ecosystem', value: '14.76%', color: 'bg-blue-500' },
+                { label: 'Team & Founders', value: '12%', color: 'bg-gray-700' },
+                { label: 'Public Sale', value: '7%', color: 'bg-green-500' },
                 { label: 'Treasury & Reserve', value: '10%', color: 'bg-amber-500' },
-                { label: 'Presale', value: '8%', color: 'bg-red-500' },
+                { label: 'Presale', value: '1.2%', color: 'bg-red-500' },
+                { label: 'Liquidity', value: '6%', color: 'bg-cyan-500' },
                 { label: 'Advisors & Partners', value: '5%', color: 'bg-pink-500' },
               ].map(item => (
                 <div key={item.label} className="flex items-center gap-3">

@@ -4,8 +4,8 @@ import { useRouter } from 'next/navigation';
 
 const PRESALE_CONTRACT = '0xaDE648982c4ABceB02A48BE71B71C45580f6Ca08';
 const UHR_CONTRACT = '0xFD8723F83F5A441EdB231F2ef1f89113B481E447';
-const TOTAL_TOKENS = 80000000;
-const tokensSold = 12450000;
+const TOTAL_TOKENS = 12000000;
+const tokensSold = 12000000;
 const progressPct = Math.min(Math.round((tokensSold / TOTAL_TOKENS) * 100), 100);
 
 export default function Presale() {

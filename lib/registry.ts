@@ -63,7 +63,7 @@ export const PRESALE_WALLET = '0x2b2df01fcd78986c1ebdedfdbdaa909f0663ac6a';
 export const SWAP_WALLET = '0x6c55d7594a3a85cc142095153faeb9f5042c7863';
 export const PRESALE_PRICE_USD = 0.01;
 export const SWAP_PRICE_USD = 0.02;
-export const PRESALE_TOTAL_TOKENS = 80000000;
+export const PRESALE_TOTAL_TOKENS = 12000000;
 export const SWAP_POOL_TOKENS = 20000000;
 
 export function getChainById(chainId: string) {

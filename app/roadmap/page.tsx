@@ -18,7 +18,7 @@ export default function Roadmap() {
         { done: true, text: 'Lookup page — certificate ID and hash-based search' },
         { done: true, text: 'Document, Education, Legal, and Media registries live' },
         { done: true, text: 'IQ.wiki listing secured' },
-        { done: true, text: 'Angel Round closed — $800,000 raised by Harfinance at $0.0099/UHR' },
+        { done: true, text: 'Angel Round closed — $2,380,000 raised (led by Harfinance) at $0.0099/UHR; $2.5M total raised including presale' },
         { done: true, text: '1,030+ files sealed on multiple blockchains' },
         { done: true, text: 'Investor dashboard launched at uhrate.online/investors' },
         { done: true, text: 'Public analytics page at uhrate.online/analytics' },
@@ -32,7 +32,7 @@ export default function Roadmap() {
         { done: true,  text: 'Presale live at $0.01/UHR — smart contract on BNB Chain' },
         { done: true,  text: 'Sealed file download — UHRATE identity embedded in file' },
         { done: true,  text: 'Android mobile app (beta)' },
-        { done: false, text: 'Complete presale (80,000,000 UHR at $0.01)' },
+        { done: true,  text: 'Presale completed — 12,000,000 UHR sold at $0.01 ($120,000 raised)' },
         { done: false, text: 'CEX listing on Bitget at $0.02/UHR' },
         { done: false, text: 'CEX listing on Gate.com at $0.02/UHR' },
         { done: false, text: 'PancakeSwap DEX liquidity provision' },
@@ -112,7 +112,7 @@ export default function Roadmap() {
         <div className="max-w-4xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
             { label: 'Files Sealed', value: '1,030+', icon: 'seal' },
-            { label: 'Angel Round Raised', value: '$800K', icon: 'raised' },
+            { label: 'Total Funding Raised', value: '$2.5M', icon: 'raised' },
             { label: 'Blockchains Supported', value: '4', icon: 'chains' },
             { label: 'Presale Price', value: '$0.01', icon: 'price' },
           ].map(s => (

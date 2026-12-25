@@ -23,8 +23,8 @@ export default function Analytics() {
   const metrics = [
     { label: 'Files Sealed', value: loading ? '...' : (stats?.totalVerifications || 0).toLocaleString() + '+', icon: '🔏', desc: 'Total files given blockchain identity' },
     { label: 'UHR Tokens Sold', value: loading ? '...' : ((presale?.data?.tokensSold || 0) / 1000000).toFixed(2) + 'M', icon: '🪙', desc: 'Presale tokens distributed' },
-    { label: 'USDT Raised', value: loading ? '...' : '$' + (presale?.data?.totalRaised || 0).toLocaleString(), icon: '💰', desc: 'Total presale funds raised' },
-    { label: 'Presale Progress', value: loading ? '...' : Math.round(((presale?.data?.tokensSold || 0) / 80000000) * 100) + '%', icon: '📈', desc: 'Of 80M token presale allocation' },
+    { label: 'Total Funding Raised', value: '$2.5M', icon: '💰', desc: 'Angel Round $2.38M + Presale $120K' },
+    { label: 'Presale Progress', value: loading ? '...' : Math.round(((presale?.data?.tokensSold || 0) / 12000000) * 100) + '%', icon: '📈', desc: 'Of 12M token presale allocation' },
     { label: 'Blockchains', value: '4', icon: '⛓️', desc: 'ETH, BNB, Base, Polygon' },
     { label: 'AI Models', value: '6', icon: '🤖', desc: 'Used for authenticity analysis' },
   ];
@@ -67,12 +67,12 @@ export default function Analytics() {
           <div className="h-4 bg-white/10 rounded-full overflow-hidden mb-3">
             <div
               className="h-full bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full transition-all duration-500"
-              style={{ width: (Math.min(Math.round(((presale?.data?.tokensSold || 0) / 80000000) * 100), 100)) + '%' }}
+              style={{ width: (Math.min(Math.round(((presale?.data?.tokensSold || 0) / 12000000) * 100), 100)) + '%' }}
             />
           </div>
           <div className="flex justify-between text-sm text-gray-400 mb-6">
             <span>{loading ? '...' : ((presale?.data?.tokensSold || 0) / 1000000).toFixed(2) + 'M'} UHR sold</span>
-            <span>80M UHR total</span>
+            <span>12M UHR total</span>
           </div>
           <div className="grid grid-cols-3 gap-4">
             {[

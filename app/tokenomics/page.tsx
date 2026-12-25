@@ -8,14 +8,14 @@ export default function Tokenomics() {
   const [copied, setCopied] = useState(false);
 
   const allocation = [
-    { category: 'Community & Ecosystem', percent: 23.92, tokens: '239,191,919', vesting: '17.6% at TGE, linear over 48 months', tge: '42,097,778', cliff: '0 months', color: 'bg-blue-500' },
+    { category: 'Community & Ecosystem', percent: 14.76, tokens: '147,595,960', vesting: '47.43% at TGE, linear over 48 months', tge: '70,000,000', cliff: '0 months', color: 'bg-blue-500' },
     { category: 'Platform Rewards & Staking', percent: 20, tokens: '200,000,000', vesting: '0% at TGE, monthly unlock over 36 months post-TGE', tge: '0', cliff: '0 months', color: 'bg-purple-500' },
-    { category: 'Angel Round', percent: 8.08, tokens: '80,808,081', vesting: '0% at TGE, 6-month cliff, linear over 18 months', tge: '0', cliff: '6 months', color: 'bg-orange-500' },
+    { category: 'Angel Round', percent: 24.04, tokens: '240,404,040', vesting: '0% at TGE, 6-month cliff, linear over 18 months', tge: '0', cliff: '6 months', color: 'bg-orange-500' },
     { category: 'Treasury & Reserve', percent: 10, tokens: '100,000,000', vesting: '0% at TGE, 24-month lock, DAO controlled release', tge: '0', cliff: '24 months', color: 'bg-amber-500' },
-    { category: 'Presale', percent: 8, tokens: '80,000,000', vesting: '0% at TGE, 6-month cliff, linear over 18 months', tge: '0', cliff: '6 months', color: 'bg-red-500' },
+    { category: 'Presale', percent: 1.2, tokens: '12,000,000', vesting: '0% at TGE, 6-month cliff, linear over 18 months', tge: '0', cliff: '6 months', color: 'bg-red-500' },
     { category: 'Team & Founders', percent: 12, tokens: '120,000,000', vesting: '0% at TGE, 12-month cliff, linear over 36 months', tge: '0', cliff: '12 months', color: 'bg-gray-700' },
-    { category: 'Public Sale', percent: 7, tokens: '70,000,000', vesting: '20% at TGE, linear over 12 months', tge: '14,000,000', cliff: '0 months', color: 'bg-green-500' },
-    { category: 'Liquidity', percent: 6, tokens: '60,000,000', vesting: '50% at TGE, 50% over 6 months', tge: '30,000,000', cliff: '0 months', color: 'bg-cyan-500' },
+    { category: 'Public Sale', percent: 7, tokens: '70,000,000', vesting: '100% at TGE', tge: '70,000,000', cliff: '0 months', color: 'bg-green-500' },
+    { category: 'Liquidity', percent: 6, tokens: '60,000,000', vesting: '100% at TGE for DEX/CEX liquidity', tge: '60,000,000', cliff: '0 months', color: 'bg-cyan-500' },
     { category: 'Advisors & Partners', percent: 5, tokens: '50,000,000', vesting: '0% at TGE, 6-month cliff, linear over 24 months', tge: '0', cliff: '6 months', color: 'bg-pink-500' },
   ];
 
@@ -36,8 +36,8 @@ export default function Tokenomics() {
 
   const phases = [
     { phase: '01', title: 'Token Launch', desc: 'UHR token deployed on BNB Smart Chain. Smart contracts verified on BSCScan. Tokenomics published.', active: true, date: 'Q3 2026' },
-    { phase: '02', title: 'Angel Round', desc: 'Angel Round closed at $0.0099/UHR. $800,000 raised. Lead investor: Harfinance.', active: true, date: 'Sep 2026' },
-    { phase: '03', title: 'Presale — LIVE', desc: 'Public presale at $0.01/UHR. 80,000,000 UHR available. Smart contract on BNB Chain. 1,030+ files sealed on platform.', active: true, date: 'Sep 2026' },
+    { phase: '02', title: 'Angel Round', desc: 'Angel Round closed at $0.0099/UHR. $2,380,000 raised. Lead investor: Harfinance.', active: true, date: 'Sep 2026' },
+    { phase: '03', title: 'Presale — COMPLETED', desc: 'Public presale at $0.01/UHR. 12,000,000 UHR sold, $120,000 raised. Smart contract on BNB Chain. 1,030+ files sealed on platform.', active: true, date: 'Sep 2026' },
     { phase: '04', title: 'CEX Listing', desc: 'Listing on Bitget and Gate.com at $0.02/UHR. PancakeSwap DEX liquidity provision. CoinGecko and CoinMarketCap submissions.', active: false, date: 'Q4 2026' },
     { phase: '05', title: 'Mobile App Launch', desc: 'Android app on Google Play Store. iOS app development begins. In-app file sealing and verification.', active: false, date: 'Q4 2026' },
     { phase: '06', title: 'Staking Launch', desc: 'Deploy staking platform. Flexible 10% APY, 30-day 15% APY, 90-day 20% APY. Begin fee burn mechanism.', active: false, date: 'Q1 2027' },
@@ -136,8 +136,8 @@ export default function Tokenomics() {
       <section className="bg-gradient-to-r from-red-500 to-orange-500 py-6 px-4">
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-white text-center sm:text-left">
-            <p className="font-bold text-lg">🔥 Presale Now Live — $0.01 per UHR</p>
-            <p className="text-red-100 text-sm">80,000,000 UHR available · Limited time · Connect wallet to participate</p>
+            <p className="font-bold text-lg">✅ Presale Completed — $0.01 per UHR</p>
+            <p className="text-red-100 text-sm">12,000,000 UHR sold · $120,000 raised · Total funding raised: $2.5M</p>
           </div>
           <button
             onClick={() => window.location.href = '/presale'}
@@ -157,9 +157,9 @@ export default function Tokenomics() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             {[
-              { label: 'Public Sale (20% of 7%)', tokens: '14,000,000', pct: '1.4%', color: 'bg-green-500' },
-              { label: 'Liquidity (50% of 6%)', tokens: '30,000,000', pct: '3.0%', color: 'bg-cyan-500' },
-              { label: 'Community (17.6% of 23.92%)', tokens: '42,097,778', pct: '4.21%', color: 'bg-blue-500' },
+              { label: 'Public Sale (100% of 7%)', tokens: '70,000,000', pct: '7.0%', color: 'bg-green-500' },
+              { label: 'Liquidity (100% of 6%)', tokens: '60,000,000', pct: '6.0%', color: 'bg-cyan-500' },
+              { label: 'Community (47.43% of 14.76%)', tokens: '70,000,000', pct: '7.0%', color: 'bg-blue-500' },
               { label: 'All Others (cliff/locked)', tokens: '0', pct: '0%', color: 'bg-gray-300' },
             ].map(item => (
               <div key={item.label} className="bg-white border border-gray-200 rounded-2xl p-5 text-center">
@@ -172,8 +172,8 @@ export default function Tokenomics() {
           </div>
           <div className="bg-black text-white rounded-2xl p-6 text-center">
             <p className="text-gray-400 text-sm mb-2">Total TGE Circulating Supply</p>
-            <p className="text-4xl font-black text-yellow-400">86,097,778 UHR</p>
-            <p className="text-2xl font-bold text-white mt-1">8.61% of Total Supply</p>
+            <p className="text-4xl font-black text-yellow-400">200,000,000 UHR</p>
+            <p className="text-2xl font-bold text-white mt-1">20% of Total Supply</p>
             <p className="text-gray-400 text-sm mt-3">Angel Round, Presale, Team, Advisors, Treasury, and Platform Rewards are all locked at TGE</p>
           </div>
 
@@ -182,8 +182,8 @@ export default function Tokenomics() {
             <h3 className="text-xl font-bold text-gray-900 mb-6 text-center">Investment Rounds</h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
-                { round: 'Angel Round', price: '$0.0099', fdv: '$9.9M', raised: '$800,000', investor: 'Harfinance', status: 'CLOSED', color: 'bg-orange-500' },
-                { round: 'Presale', price: '$0.01', fdv: '$10M', raised: '$124,500+', investor: 'Public', status: 'LIVE', color: 'bg-red-500' },
+                { round: 'Angel Round', price: '$0.0099', fdv: '$9.9M', raised: '$2,380,000', investor: 'Harfinance', status: 'CLOSED', color: 'bg-orange-500' },
+                { round: 'Presale', price: '$0.01', fdv: '$10M', raised: '$120,000', investor: 'Public', status: 'CLOSED', color: 'bg-red-500' },
                 { round: 'Public Sale / Listing', price: '$0.02', fdv: '$20M', raised: 'TBD', investor: 'CEX', status: 'Q4 2026', color: 'bg-green-500' },
               ].map(r => (
                 <div key={r.round} className="bg-white border border-gray-200 rounded-2xl p-5">
@@ -201,6 +201,7 @@ export default function Tokenomics() {
               ))}
             </div>
             <p className="text-center text-sm text-gray-400 mt-4">Angel Round ROI: 2.02x at listing | Presale ROI: 2.00x at listing</p>
+            <p className="text-center text-base font-bold text-gray-900 mt-2">Total raised: $2,500,000 (Angel Round $2,380,000 + Presale $120,000)</p>
           </div>
         </div>
       </section>

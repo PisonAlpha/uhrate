@@ -12,6 +12,6 @@ export async function GET() {
 
     return NextResponse.json({ success: true, data: { tokensSold, totalRaised } });
   } catch (error) {
-    return NextResponse.json({ success: false, data: { tokensSold: 12450000, totalRaised: 124500 } });
+    return NextResponse.json({ success: false, data: { tokensSold: 12000000, totalRaised: 120000 } });
   }
 }
