@@ -8,15 +8,39 @@ export default function Tokenomics() {
   const [copied, setCopied] = useState(false);
 
   const allocation = [
-    { category: 'Community & Ecosystem', percent: 17.76, tokens: '177,595,960', vesting: '56.30% at TGE, linear over 48 months', tge: '100,000,000', cliff: '0 months', color: 'bg-blue-500' },
+    { category: 'Community & Ecosystem', percent: 17.76, tokens: '177,595,960', vesting: '56.31% at TGE, linear over 48 months', tge: '100,000,000', cliff: '0 months', color: 'bg-blue-500' },
     { category: 'Platform Rewards & Staking', percent: 20, tokens: '200,000,000', vesting: '0% at TGE, monthly unlock over 36 months post-TGE', tge: '0', cliff: '0 months', color: 'bg-purple-500' },
     { category: 'Angel Round', percent: 24.04, tokens: '240,404,040', vesting: '0% at TGE, 6-month cliff, linear over 18 months', tge: '0', cliff: '6 months', color: 'bg-orange-500' },
-    { category: 'Treasury & Reserve', percent: 10, tokens: '100,000,000', vesting: '0% at TGE, 24-month lock, DAO controlled release', tge: '0', cliff: '24 months', color: 'bg-amber-500' },
+    { category: 'Treasury & Reserve', percent: 10, tokens: '100,000,000', vesting: '0% at TGE, 24-month lock, then DAO-controlled linear release over 24 months', tge: '0', cliff: '24 months', color: 'bg-amber-500' },
     { category: 'Presale', percent: 1.2, tokens: '12,000,000', vesting: '0% at TGE, 6-month cliff, linear over 18 months', tge: '0', cliff: '6 months', color: 'bg-red-500' },
     { category: 'Team & Founders', percent: 12, tokens: '120,000,000', vesting: '0% at TGE, 12-month cliff, linear over 36 months', tge: '0', cliff: '12 months', color: 'bg-gray-700' },
     { category: 'Liquidity', percent: 10, tokens: '100,000,000', vesting: '100% at TGE for DEX/CEX liquidity', tge: '100,000,000', cliff: '0 months', color: 'bg-cyan-500' },
     { category: 'Advisors & Partners', percent: 5, tokens: '50,000,000', vesting: '0% at TGE, 6-month cliff, linear over 24 months', tge: '0', cliff: '6 months', color: 'bg-pink-500' },
   ];
+
+
+  const vestingDetail = [
+    { category: 'Liquidity', alloc: '100,000,000', allocPct: '10%', tgeOfCat: '100%', tgeSupply: '10%', cliff: 'None', vesting: '100% at TGE (DEX/CEX liquidity)', full: 'TGE' },
+    { category: 'Community & Ecosystem', alloc: '177,595,960', allocPct: '17.76%', tgeOfCat: '56.31%', tgeSupply: '10%', cliff: 'None', vesting: '56.31% at TGE, remainder linear over 48 months', full: 'Month 48' },
+    { category: 'Angel Round', alloc: '240,404,040', allocPct: '24.04%', tgeOfCat: '0%', tgeSupply: '0%', cliff: '6 months', vesting: 'Linear over 18 months (months 7-24)', full: 'Month 24' },
+    { category: 'Presale', alloc: '12,000,000', allocPct: '1.20%', tgeOfCat: '0%', tgeSupply: '0%', cliff: '6 months', vesting: 'Linear over 18 months (months 7-24)', full: 'Month 24' },
+    { category: 'Team & Founders', alloc: '120,000,000', allocPct: '12%', tgeOfCat: '0%', tgeSupply: '0%', cliff: '12 months', vesting: 'Linear over 36 months (months 13-48)', full: 'Month 48' },
+    { category: 'Advisors & Partners', alloc: '50,000,000', allocPct: '5%', tgeOfCat: '0%', tgeSupply: '0%', cliff: '6 months', vesting: 'Linear over 24 months (months 7-30)', full: 'Month 30' },
+    { category: 'Platform Rewards & Staking', alloc: '200,000,000', allocPct: '20%', tgeOfCat: '0%', tgeSupply: '0%', cliff: 'None', vesting: 'Monthly over 36 months (months 1-36)', full: 'Month 36' },
+    { category: 'Treasury & Reserve', alloc: '100,000,000', allocPct: '10%', tgeOfCat: '0%', tgeSupply: '0%', cliff: '24 months', vesting: 'DAO-controlled, linear over 24 months (months 25-48)', full: 'Month 48' },
+  ];
+  const unlockMilestones = ['TGE', 'Month 6', 'Month 12', 'Month 18', 'Month 24', 'Month 30', 'Month 36'];
+  const unlockTimeline = [
+    { category: 'Liquidity', values: ['10.00%', '10.00%', '10.00%', '10.00%', '10.00%', '10.00%', '10.00%'] },
+    { category: 'Community & Ecosystem', values: ['10.00%', '10.97%', '11.94%', '12.91%', '13.88%', '14.85%', '15.82%'] },
+    { category: 'Angel Round', values: ['0.00%', '0.00%', '8.01%', '16.03%', '24.04%', '24.04%', '24.04%'] },
+    { category: 'Presale', values: ['0.00%', '0.00%', '0.40%', '0.80%', '1.20%', '1.20%', '1.20%'] },
+    { category: 'Team & Founders', values: ['0.00%', '0.00%', '0.00%', '2.00%', '4.00%', '6.00%', '8.00%'] },
+    { category: 'Advisors & Partners', values: ['0.00%', '0.00%', '1.25%', '2.50%', '3.75%', '5.00%', '5.00%'] },
+    { category: 'Platform Rewards & Staking', values: ['0.00%', '3.33%', '6.67%', '10.00%', '13.33%', '16.67%', '20.00%'] },
+    { category: 'Treasury & Reserve', values: ['0.00%', '0.00%', '0.00%', '0.00%', '0.00%', '2.50%', '5.00%'] },
+  ];
+  const circulating = [20.00, 24.30, 38.27, 54.24, 70.20, 80.26, 89.06];
 
   const utilities = [
     { icon: '🔐', title: 'Blockchain Deployment Fee', desc: 'Pay $0.20 in ETH/BNB/MATIC or just $0.10 worth of UHR to deploy any document to the blockchain. UHR holders get 50% discount on all deployment fees.' },
@@ -157,8 +181,8 @@ export default function Tokenomics() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
             {[
               { label: 'Liquidity (100% of 10%)', tokens: '100,000,000', pct: '10.0%', color: 'bg-cyan-500' },
-              { label: 'Community (56.30% of 17.76%)', tokens: '100,000,000', pct: '10.0%', color: 'bg-blue-500' },
-              { label: 'All Others (cliff/locked)', tokens: '0', pct: '0%', color: 'bg-gray-300' },
+              { label: 'Community (56.31% of 17.76%)', tokens: '100,000,000', pct: '10.0%', color: 'bg-blue-500' },
+              { label: 'All Others incl. Team & Treasury (0% at TGE)', tokens: '0', pct: '0%', color: 'bg-gray-300' },
             ].map(item => (
               <div key={item.label} className="bg-white border border-gray-200 rounded-2xl p-5 text-center">
                 <div className={"w-3 h-3 rounded-full mx-auto mb-3 " + item.color} />
@@ -201,6 +225,89 @@ export default function Tokenomics() {
             <p className="text-center text-sm text-gray-400 mt-4">Angel Round ROI: 2.02x at listing | Presale ROI: 2.00x at listing</p>
             <p className="text-center text-base font-bold text-gray-900 mt-2">Total raised: $2,500,000 (Angel Round $2,380,000 + Presale $120,000)</p>
           </div>
+        </div>
+      </section>
+
+      {/* 3-Year Vesting & Cliff Schedule */}
+      <section className="py-16 px-4 bg-white border-b border-gray-200">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Vesting &amp; Cliff Schedule</h2>
+            <p className="text-gray-500">Detailed unlock schedule for every allocation, with each section&apos;s share of the 20% TGE supply</p>
+          </div>
+
+          <div className="overflow-x-auto mb-4">
+            <table className="w-full text-sm border border-gray-200 rounded-xl overflow-hidden">
+              <thead className="bg-black text-white">
+                <tr>
+                  <th className="text-left p-3">Category</th>
+                  <th className="text-right p-3">Allocation</th>
+                  <th className="text-right p-3">TGE unlock (% of category)</th>
+                  <th className="text-right p-3">% of total supply at TGE</th>
+                  <th className="text-left p-3">Cliff</th>
+                  <th className="text-left p-3">Vesting</th>
+                  <th className="text-left p-3">Fully unlocked</th>
+                </tr>
+              </thead>
+              <tbody>
+                {vestingDetail.map((r, i) => (
+                  <tr key={r.category} className={i % 2 ? 'bg-gray-50' : 'bg-white'}>
+                    <td className="p-3 font-semibold text-gray-900">{r.category}</td>
+                    <td className="p-3 text-right">{r.alloc} <span className="text-gray-400">({r.allocPct})</span></td>
+                    <td className="p-3 text-right">{r.tgeOfCat}</td>
+                    <td className="p-3 text-right font-bold">{r.tgeSupply}</td>
+                    <td className="p-3">{r.cliff}</td>
+                    <td className="p-3">{r.vesting}</td>
+                    <td className="p-3">{r.full}</td>
+                  </tr>
+                ))}
+                <tr className="bg-yellow-50 font-bold">
+                  <td className="p-3">TGE total</td>
+                  <td className="p-3 text-right">1,000,000,000</td>
+                  <td className="p-3 text-right"></td>
+                  <td className="p-3 text-right">20% (Liquidity 10% + Community 10%)</td>
+                  <td className="p-3" colSpan={3}>Team &amp; Founders and Treasury &amp; Reserve: 0% at TGE</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mt-14 mb-6 text-center">
+            <h3 className="text-2xl font-bold text-gray-900 mb-2">3-Year Unlock Timeline</h3>
+            <p className="text-gray-500">Cumulative unlocked tokens, as % of total supply, by month after TGE</p>
+          </div>
+          <div className="overflow-x-auto mb-8">
+            <table className="w-full text-sm border border-gray-200 rounded-xl overflow-hidden">
+              <thead className="bg-black text-white">
+                <tr>
+                  <th className="text-left p-3">Category</th>
+                  {unlockMilestones.map(m => <th key={m} className="text-right p-3">{m}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {unlockTimeline.map((r, i) => (
+                  <tr key={r.category} className={i % 2 ? 'bg-gray-50' : 'bg-white'}>
+                    <td className="p-3 font-semibold text-gray-900">{r.category}</td>
+                    {r.values.map((v, j) => <td key={j} className="p-3 text-right">{v}</td>)}
+                  </tr>
+                ))}
+                <tr className="bg-yellow-50 font-bold">
+                  <td className="p-3">Circulating supply</td>
+                  {circulating.map((v, j) => <td key={j} className="p-3 text-right">{v.toFixed(2)}%</td>)}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div className="space-y-3">
+            {circulating.map((v, j) => (
+              <div key={j} className="flex items-center gap-3 text-sm">
+                <span className="w-20 text-gray-500 shrink-0">{unlockMilestones[j]}</span>
+                <div className="flex-1 bg-gray-100 rounded-full h-4 overflow-hidden"><div className="bg-yellow-400 h-4 rounded-full" style={{ width: v + '%' }} /></div>
+                <span className="w-16 text-right font-bold">{v.toFixed(1)}%</span>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-gray-400 mt-6 text-center">Treasury &amp; Reserve follows a 24-month lock and is then released through DAO governance; the schedule above models a linear release over months 25-48. Remaining tokens unlock by month 48.</p>
         </div>
       </section>
 
